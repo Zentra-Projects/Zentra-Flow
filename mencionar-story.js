@@ -40,7 +40,7 @@
     const actions = make("div","",work); actions.className = "actions";
     const copy = make("button","Copiar menções",actions); copy.className = "primary";
     const clear = make("button","Limpar seleção",actions);
-    make("p", story ? "Cada grupo contém até 20 perfis. Para ativar as menções, selecione os perfis sugeridos no editor de um Story separado. Publique manualmente apenas quando pertinente." : "Cole na legenda da publicação e revise antes de publicar.",work);
+    make("p", story ? "Os grupos são embaralhados a cada importação e contêm até 20 perfis. Para ativar as menções, selecione os perfis sugeridos no editor de um Story separado. Publique manualmente apenas quando pertinente." : "Cole na legenda da publicação e revise antes de publicar.",work);
     let nomes = [], page = 0, version = 0;
     const selected = new Set();
     const pages = () => Math.max(1,Math.ceil(nomes.length/limite));
@@ -109,8 +109,14 @@
             }
             if(!set.size) throw new Error("Nenhum seguidor válido encontrado.");
             if(current !== version) return;
-            nomes = [...set].sort(); page = 0; search.value = "";
-            work.hidden = false; status.textContent = "Selecione os perfis na lista."; render();
+            nomes = [...set];
+            // Fisher–Yates: ordem aleatória, sem duplicar perfis.
+            for (let i = nomes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [nomes[i], nomes[j]] = [nomes[j], nomes[i]];
+            }
+            page = 0; search.value = "";
+            work.hidden = false; status.textContent = "Grupos embaralhados. Selecione os perfis relevantes na lista."; render();
         } catch(error) {
             if(current !== version) return;
             status.className = "error"; status.textContent = error.message; input.value = "";
