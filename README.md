@@ -38,10 +38,10 @@ A exportação usa a API interna do Instagram exclusivamente para leitura, inter
 1. Gere `followers_1.json` com o script de exportação acima ou exporte os dados de seguidores e seguidos em JSON pela Central de Contas.
 2. Caso use a exportação oficial, extraia o ZIP e localize os arquivos `followers_1.json`, `followers_2.json` (se houver), ou `followers.json`.
 3. Abra o Instagram e execute o script correspondente no console, após revisar o código.
-4. Selecione os arquivos de seguidores no seletor local. Confira a lista no console e informe até 10 nomes relevantes.
+4. Importe os arquivos de seguidores no painel visual e selecione os perfis relevantes pelas caixas de seleção. Pesquise por nome de usuário se necessário. Em Stories, os perfis são embaralhados a cada importação e exibidos em grupos de até 20, sem duplicação entre os grupos.
 5. Confirme e copie o texto. Para posts, cole na legenda. Para Stories, adicione cada @ no editor e selecione a conta sugerida para ativar a menção.
 
-Os scripts de menções não fazem requisições de rede, não publicam automaticamente e não garantem notificações; as preferências de privacidade das contas continuam válidas. Os arquivos são processados localmente. O limite de 10 é uma escolha do script, não um limite oficial. Utilize para menções pertinentes, sem spam. A exportação representa o momento em que foi gerada.
+Os scripts de menções não fazem requisições de rede, não publicam automaticamente e não garantem notificações; as preferências de privacidade das contas continuam válidas. Os arquivos são processados localmente. O limite local de seleção é de 10 para posts e 20 para Stories. O sorteio altera somente a ordem de exibição; não publica, não menciona automaticamente e não garante notificações. Utilize para menções pertinentes, sem spam. A exportação representa o momento em que foi gerada.
 
 Referência: [Instagram — menções em Stories](https://en-gb.facebook.com/business/news/instagram/boomerang-mentions-in-stories).
 
