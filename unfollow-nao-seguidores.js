@@ -2,7 +2,7 @@
 // Execute no console do navegador em instagram.com, na sua própria conta.
 // APIs internas podem mudar. Revise a lista antes de confirmar.
 (async () => {
-    const LIMITE = 10;
+    const LIMITE = 300;
     const INTERVALO = 5000;
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     const cookie = nome => document.cookie.split("; ")
