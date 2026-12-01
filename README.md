@@ -14,6 +14,7 @@ Coleção de scripts JavaScript para gerenciamento da própria conta do Instagra
 | [unfollow-nao-seguidores.js](./unfollow-nao-seguidores.js) | Identifica contas que você segue e que não seguem você de volta; permite deixar de segui-las após confirmação. |
 | [mencionar-post.js](./mencionar-post.js) | Prepara menções selecionadas para legendas. |
 | [mencionar-story.js](./mencionar-story.js) | Prepara menções selecionadas para Stories. |
+| [exportar-seguidores.js](./exportar-seguidores.js) | Gera o arquivo followers_1.json da própria conta, sem modificar seguidores. |
 
 ## Como utilizar (unfollow)
 
@@ -23,10 +24,19 @@ Coleção de scripts JavaScript para gerenciamento da própria conta do Instagra
 4. Cole o código revisado e execute.
 5. Confira a lista e confirme apenas se concordar com os perfis selecionados.
 
+## Exportar seguidores em JSON
+
+- Entre na sua própria conta em https://www.instagram.com/.
+- Revise e execute [exportar-seguidores.js](./exportar-seguidores.js) no console do navegador.
+- Confirme a exportação. O navegador gera `followers_1.json` quando a paginação termina sem erros detectados.
+- Confira a quantidade com o perfil e selecione o arquivo nos scripts de menções.
+
+A exportação usa a API interna do Instagram exclusivamente para leitura, interrompe em caso de erro e não salva resultados parciais quando detecta uma falha. O arquivo contém nomes de usuário e links dos perfis, sem credenciais ou timestamps inventados. Não foi testado em uma sessão real; a API pode mudar, omitir registros ou impor restrições. A exportação oficial pela Central de Contas continua sendo uma alternativa.
+
 ## Menções em posts e Stories
 
-1. Na Central de Contas, exporte seus dados de seguidores e seguidos em formato JSON.
-2. Extraia o ZIP e localize os arquivos `followers_1.json`, `followers_2.json` (se houver), ou `followers.json`.
+1. Gere `followers_1.json` com o script de exportação acima ou exporte os dados de seguidores e seguidos em JSON pela Central de Contas.
+2. Caso use a exportação oficial, extraia o ZIP e localize os arquivos `followers_1.json`, `followers_2.json` (se houver), ou `followers.json`.
 3. Abra o Instagram e execute o script correspondente no console, após revisar o código.
 4. Selecione os arquivos de seguidores no seletor local. Confira a lista no console e informe até 10 nomes relevantes.
 5. Confirme e copie o texto. Para posts, cole na legenda. Para Stories, adicione cada @ no editor e selecione a conta sugerida para ativar a menção.
@@ -72,6 +82,7 @@ flowchart TD
 ```text
 SCRIPTS-INSTAGRAM/
 ├── README.md
+├── exportar-seguidores.js
 ├── mencionar-post.js
 ├── mencionar-story.js
 └── unfollow-nao-seguidores.js
