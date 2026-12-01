@@ -1,7 +1,7 @@
 (() => {
     "use strict";
     const TIPO = "Stories";
-    const LIMITE = 10; // Limite deste script, não uma garantia da plataforma.
+    const LIMITE = 100; // Limite deste script, não uma garantia da plataforma.
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".json,application/json";
