@@ -9,7 +9,7 @@
 *Controle sua conta. Organize seu fluxo. Trabalhe com simplicidade.*
 
 [![Zentra Projects](https://img.shields.io/badge/ZENTRA-PROJECTS-312E81?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Zentra-Projects)
-[![Versão](https://img.shields.io/badge/VERSÃO-0.2.2%20BETA-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
+[![Versão](https://img.shields.io/badge/VERSÃO-0.2.3%20BETA-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
 [![Instalação](https://img.shields.io/badge/INSTALAR-VIOLENTMONKEY-3B82F6?style=for-the-badge&logo=javascript&logoColor=white)](https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js)
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
@@ -31,13 +31,13 @@
 **Zentra-Flow** é o toolkit independente da Zentra Projects para organização da própria conta no Instagram Web. A edição userscript integra quatro ferramentas em um painel flutuante, sem exigir a abertura do console a cada utilização.
 
 > [!IMPORTANT]
-> A versão **0.2.2 BETA** está disponível na branch de homologação `feat/violentmonkey`. O código original permanece na `main`; esta documentação é o ponto de entrada para ambas as versões. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
+> A versão **0.2.3 BETA** está disponível na branch de homologação `feat/violentmonkey`. O código original permanece na `main`; esta documentação é o ponto de entrada para ambas as versões. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
 
 ## 02 / MÓDULOS
 
 | Módulo | Função | Controle |
 | :--- | :--- | :--- |
-| ![JSON](https://img.shields.io/badge/01-EXPORTAR-3B82F6?style=flat-square) | Exportação de seguidores em `followers_1.json` | Leitura após confirmação |
+| ![JSON](https://img.shields.io/badge/01-EXPORTAR-3B82F6?style=flat-square) | Exportação e armazenamento local de seguidores | Leitura após confirmação |
 | ![Perfis](https://img.shields.io/badge/02-NÃO%20SEGUIDORES-8B5CF6?style=flat-square) | Comparação de seguidores e seguidos; revisão e unfollow | Confirmação explícita; até 10 no userscript |
 | ![Posts](https://img.shields.io/badge/03-POSTS-EC4899?style=flat-square) | Preparação de menções para comentários | Seleção, cópia e registro manual |
 | ![Stories](https://img.shields.io/badge/04-STORIES-6366F1?style=flat-square) | Preparação de menções para Stories | Seleção e cópia manual |
@@ -65,10 +65,10 @@ As URLs de atualização desta beta apontam para a branch de homologação. Não
 
 | Ferramenta | Procedimento |
 | :--- | :--- |
-| Exportação | Abra Exportar, confirme e confira a quantidade de registros do JSON gerado com o perfil. |
+| Exportação | Abra Exportar, confirme e confira a quantidade de seguidores salvos localmente com o perfil. |
 | Não seguidores | Abra Não seguidores, revise o resultado e confirme apenas se concordar com os perfis selecionados. |
-| Posts | Importe arquivos `followers*.json`, selecione até 20 perfis pertinentes, prepare os rascunhos, copie e publique manualmente. Clique em Já publiquei para registrar e carregar o próximo rascunho. Recolha o painel sem perder o progresso. |
-| Stories | Importe arquivos JSON, revise e copie as menções pertinentes. No editor do Story, selecione os perfis sugeridos para ativar as menções. |
+| Posts | Use a lista local ou importe arquivos `followers*.json`, selecione até 20 perfis pertinentes, prepare os rascunhos, copie e publique manualmente. Clique em Já publiquei para registrar e carregar o próximo rascunho. Recolha o painel sem perder o progresso. |
+| Stories | Use a lista local ou importe arquivos JSON, revise e copie as menções pertinentes. No editor do Story, selecione os perfis sugeridos para ativar as menções. |
 
 ## 04 / DESIGN SYSTEM
 
@@ -104,12 +104,12 @@ flowchart TD
  D --> G["Menções / Comentários"]
  D --> H["Menções / Stories"]
  E --> I["API interna / leitura"]
- I --> J["JSON local"]
+ I --> J["Armazenamento privado do Violentmonkey"]
  F --> K["Comparar listas"]
  K --> L{"Confirmação"}
  L -->|Não| M["Cancelar"]
  L -->|Sim| N["Unfollow / verificar resposta"]
- J --> O["Importação local"]
+ J --> O["Carregar lista local"]
  O --> G
  O --> H
  G --> P["Copiar texto"]
@@ -122,7 +122,7 @@ flowchart TD
 | Interface | DOM / Shadow DOM | Componentes isolados da página |
 | Design | CSS3 / SVG | Layout, ícones, blur e animações |
 | Integração | Violentmonkey | Injeção e atualização do userscript |
-| Dados | JSON / File API | Importação e exportação locais |
+| Dados | GM storage / JSON / File API | Persistência por conta e importação opcional |
 | Rede | Fetch API | Consultas e ações na própria sessão do Instagram |
 
 ## 06 / MAPA DO REPOSITÓRIO
@@ -154,9 +154,13 @@ Os quatro scripts originais continuam acessíveis na `main` para revisão. Para 
 | Seleção local em Stories | Até 20 |
 | Arquivos aceitos nas menções | `followers.json`, `followers_1.json`, `followers_2.json` e equivalentes numerados |
 
-Os números acima são limites do código, não garantias ou limites oficiais do Instagram. A importação remove duplicatas e embaralha a ordem dos perfis; novos sorteios podem repetir nomes. Utilize somente menções pertinentes.
+Os números acima são limites do código, não garantias ou limites oficiais do Instagram. A importação remove duplicatas. Stories embaralha a ordem de exibição, mas a seleção é explícita. Utilize somente menções pertinentes.
 
 O script avulso de unfollow preservado na `main` declara 300 por execução, diferentemente da edição beta. Não confunda os dois limites. A exportação oficial da Central de Contas pode ser usada em substituição à exportação por API interna.
+
+### Lista local de seguidores
+
+Clique em **Exportar** para atualizar a lista local. Abra **Comentários** ou **Stories** para carregar os dados já salvos. Use **Limpar dados** para apagar a lista da conta atual. Os registros ficam no armazenamento do gerenciador de userscripts, persistem após recarregar a página e podem ser removidos ao desinstalar o script ou limpar os dados da extensão. Não são gravados em cookies HTTP, que têm capacidade limitada e acompanham requisições. O JSON manual permanece opcional. A lista é um retrato do momento da exportação; atualize quando necessário. O progresso dos rascunhos continua apenas em memória. Os scripts avulsos originais ainda usam arquivos JSON.
 
 ## 08 / SEGURANÇA E PRIVACIDADE
 
@@ -164,7 +168,7 @@ O script avulso de unfollow preservado na `main` declara 300 por execução, dif
 | :--- | :--- |
 | Escopo | `https://www.instagram.com/*` |
 | Execução de ferramentas | Solicitação explícita do usuário |
-| Permissão do gerenciador | `GM_registerMenuCommand` |
+| Permissão do gerenciador | `GM_registerMenuCommand`, `GM_getValue`, `GM_setValue`, `GM_deleteValue` |
 | Bibliotecas externas em runtime | Nenhuma |
 | Telemetria própria | Não implementada |
 | Credenciais | Não enviadas a terceiros pelo script |
@@ -188,6 +192,15 @@ O script avulso de unfollow preservado na `main` declara 300 por execução, dif
 Para desenvolvimento local: `node --check instagram-toolkit.user.js` na branch beta. A checagem sintática não substitui testes de interface ou integração.
 
 ## 10 / CHANGELOG
+
+### v0.2.3 · BETA — 02/12/2026
+
+- Exportação salva a lista no armazenamento privado do Violentmonkey, sem download obrigatório de JSON.
+- Comentários e Stories carregam a lista local da conta atual; a importação de JSON permanece opcional.
+- Atualização manual da lista, data de gravação, contagem e botão Limpar dados.
+- Dados separados por ID de conta; não armazena senhas, tokens ou cookies de sessão. O ID da conta é lido do cookie existente apenas para separar os registros.
+- Seleção explícita de perfis nos dois módulos; publicação manual permanece inalterada.
+- Testes simulados de armazenamento e sintaxe aprovados; integração real pendente. Aceite as novas permissões ao atualizar.
 
 ### v0.2.2 · BETA — 02/12/2026
 
