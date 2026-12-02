@@ -1,15 +1,16 @@
 // ==UserScript==
 // @name         Zentra-Flow | Social Workflow Toolkit
 // @namespace    https://github.com/Zentra-Projects/Zentra-Flow
-// @version      0.2.9
-// @description  Ferramentas para gerenciar a própria conta, com execução manual.
+// @version      0.3.0
+// @description  Zentra Flow Studio — organização local e revisão de atividades da própria conta.
 // @author       jarodofc
 // @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
 // @supportURL   https://github.com/Zentra-Projects/Zentra-Flow/issues
 // @match        https://www.instagram.com/*
 // @run-at       document-idle
 // @noframes
-// @inject-into  page
+// @inject-into  auto
+// @grant        GM_info
 // @grant        GM_registerMenuCommand
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -21,12 +22,24 @@
 (() => {
     "use strict";
     if (location.origin !== "https://www.instagram.com" || window.top !== window.self) return;
-    const VERSION="0.2.9";
+    const VERSION="0.3.0";
     const id = "si-toolkit-launcher";
     if (document.getElementById(id)) {console.warn("[Zentra-Flow "+VERSION+"] Outro painel já está ativo. Desative scripts duplicados e recarregue.");return;}
 
-    const icons={"brand":"<path d=\"M4 5h16L4 19h16M14 5h6v6M4 13v6h6\"/>","download":"<path d=\"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4\"/>","users":"<circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"M3 20v-3a6 6 0 0 1 12 0v3m2-9h5\"/>","post":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m4 18 6-5 4 3 5-6\"/>","story":"<circle cx=\"12\" cy=\"12\" r=\"9\" stroke-dasharray=\"4 3\"/><path d=\"m10 8 6 4-6 4z\"/>","close":"<path d=\"m6 6 12 12M6 18 18 6\"/>"};
+    const icons={"brand":"<path d=\"M3 7h12l-4 4H6l-3 3h8l-4 4h10l4-4h-8l4-4h4\"/><path d=\"M18 4h3v3M3 20v-3\"/>","download":"<path d=\"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4\"/>","users":"<circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"M3 20v-3a6 6 0 0 1 12 0v3m2-9h5\"/>","post":"<path d=\"M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z\"/><path d=\"M8 8h8M8 12h5\"/>","story":"<circle cx=\"12\" cy=\"12\" r=\"9\" stroke-dasharray=\"4 3\"/><path d=\"m10 8 6 4-6 4z\"/>","close":"<path d=\"m6 6 12 12M6 18 18 6\"/>","admin":"<path d=\"M4 5h16M4 12h16M4 19h16\"/><circle cx=\"9\" cy=\"5\" r=\"2\" fill=\"#101522\"/><circle cx=\"15\" cy=\"12\" r=\"2\" fill=\"#101522\"/><circle cx=\"8\" cy=\"19\" r=\"2\" fill=\"#101522\"/>","trash":"<path d=\"M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6\"/>","scan":"<path d=\"M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","arrow":"<path d=\"M5 12h14m-6-6 6 6-6 6\"/>"};
     function glyph(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");for(const [k,v] of Object.entries({viewBox:"0 0 24 24",width:"24",height:"24",fill:"none",stroke:"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))svg.setAttribute(k,v);const parsed=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+icons[name]+'</svg>',"image/svg+xml");for(const node of parsed.documentElement.children)svg.append(document.importNode(node,true));return svg;}
+
+    const DESIGN_CSS = `
+      :host{color-scheme:dark;--zf-bg:#0C111C;--zf-surface:#141C2B;--zf-panel:#1B2639;--zf-ink:#F0F4FC;--zf-muted:#A9B7CC;--zf-line:#94A9D130;--zf-accent:#A3B8FF;--zf-flow:#64DFC8;--zf-gradient:linear-gradient(125deg,#8B5CF6,#4D7BFE 55%,#64DFC8);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+      *{box-sizing:border-box}section{color:var(--zf-ink);font:inherit;background:radial-gradient(ellipse at 100% 0,#5577c51c,transparent 45%),var(--zf-bg);border:1px solid var(--zf-line);border-radius:28px;box-shadow:0 24px 75px #0009,inset 0 1px 0 #ffffff12;padding:20px;scrollbar-width:thin;scrollbar-color:#5b7099 #111827;backdrop-filter:blur(30px) saturate(1.2)}
+      h2,h3{color:var(--zf-ink);letter-spacing:-.025em}h2{font-size:20px}h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--zf-muted)}p,small{color:var(--zf-muted);line-height:1.55}button,a,input,textarea{font:inherit}button,a{color:var(--zf-ink);border:1px solid var(--zf-line);border-radius:14px;background:var(--zf-panel)}button{min-height:40px;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}button:hover{background:#263650;border-color:#a3b8ff75}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--zf-flow);outline-offset:3px}button.primary{background:#A3B8FF;color:#101727;border-color:transparent;font-weight:700}input[type=search],textarea{background:#0C111C;color:var(--zf-ink);border:1px solid var(--zf-line);border-radius:14px}input[type=checkbox],progress{accent-color:var(--zf-flow)}.list{border-color:var(--zf-line);border-radius:16px}label{border-color:var(--zf-line)}pre{background:#080D16;color:var(--zf-muted);border:1px solid var(--zf-line);border-radius:16px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}a{color:var(--zf-accent)}[hidden]{display:none!important}
+      @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+      @media(max-width:480px){section{padding:15px;border-radius:22px;max-height:70dvh}button{min-height:44px}}
+    `;
+    function applyDesign(shadow){
+      const style=document.createElement("style");style.textContent=DESIGN_CSS;shadow.append(style);
+    }
+
     const host=document.createElement("div");host.id=id;host.dataset.zfVersion=VERSION;host.style.cssText="position:fixed;right:18px;bottom:24px;z-index:2147483646;";
     const root=host.attachShadow({mode:"open"});
     const css=document.createElement("style");
@@ -42,11 +55,12 @@
     pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;background:#0b0d14a0;border-radius:14px;padding:12px;font:12px system-ui;color:var(--muted);margin:0}footer{display:flex;justify-content:space-between;margin-top:14px;font-size:11px;color:var(--muted)}[hidden]{display:none!important}
     @keyframes arrive{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}@keyframes pulse{to{opacity:.35}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
     `;
-    root.append(css);
+    root.append(css);applyDesign(root);
+    const shellStyle=document.createElement('style');shellStyle.textContent=`#zf-panel{width:min(440px,calc(100vw - 36px));padding:20px}#toggle{border:1px solid #94A9D144;background:#0C111CF2;border-radius:999px;box-shadow:0 10px 45px #0008;min-height:50px}#toggle svg{color:#64DFC8}.mark{background:var(--zf-gradient);color:#0C111C;width:52px;height:52px;box-shadow:0 8px 20px #4D7BFE30;border-radius:19px}.heading h2{font-size:23px;letter-spacing:-.04em}.heading small{font-size:10px;letter-spacing:.14em}.session{background:#141C2B;border-color:var(--zf-line);color:var(--zf-muted);padding:13px;border-radius:18px}.eyebrow{color:var(--zf-muted);letter-spacing:.14em;font-weight:700}.tile{min-height:90px;background:#141C2B;border-color:var(--zf-line);position:relative;padding:14px;gap:7px;border-radius:20px}.tile svg{color:var(--zf-accent);width:23px;height:23px}.tile span{font-size:14px;font-weight:700}.tile small{font-size:11px;line-height:1.35}.tile[data-feature=admin]{grid-column:1/-1;min-height:65px;flex-direction:row;align-items:center;background:linear-gradient(120deg,#223350,#18243A)}.tile[data-feature=admin] svg{color:var(--zf-flow)}.tile[data-feature=admin] small{margin-left:auto;text-align:right;max-width:120px}nav{gap:9px}footer{color:var(--zf-muted)}@media(max-width:380px){.tile{min-height:100px;padding:11px}.tile[data-feature=admin] small{display:none}}`;root.append(shellStyle);
     const make=(tag,label,parent)=>{const el=document.createElement(tag);el.textContent=label;parent.append(el);return el;};
     const panel=make("section","",root);panel.id="zf-panel";panel.hidden=true;panel.setAttribute("aria-label","Zentra-Flow");
     const header=make("header","",panel),mark=make("div","",header);mark.className="mark";mark.append(glyph("brand"));
-    const heading=make("div","",header);heading.className="heading";make("h2","Zentra-Flow",heading);make("small","SOCIAL WORKFLOW TOOLKIT",heading);
+    const heading=make("div","",header);heading.className="heading";make("h2","Zentra Flow",heading);make("small","STUDIO / SOCIAL WORKSPACE",heading);
     const close=make("button","",header);close.className="close";close.setAttribute("aria-label","Fechar painel");close.append(glyph("close"));
     const sessionInfo=make("div","Controle local · Ações manuais",panel);sessionInfo.className="session";
     make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
@@ -59,14 +73,14 @@
     function log(...args){logs.push(args.map(v=>String(v)).join(" "));logs=logs.slice(-30);status.textContent=logs.join("\n");status.scrollTop=status.scrollHeight;}
     const logger={log,info:log,error:log,clear:()=>{logs=[];status.textContent="";},table:rows=>log(rows.slice(0,100).map(row=>"@"+row.usuario).join("\n")+(rows.length>100?"\n… "+(rows.length-100)+" perfis adicionais":""))};
     async function run(task,label){if(busy)return;busy=true;show(true);toggle.dataset.busy="true";island.textContent=label;buttons.forEach(b=>b.disabled=true);logger.clear();log("Iniciando...");try{await task();}catch(error){log("Operação interrompida:",error.message);}finally{busy=false;toggle.dataset.busy="false";island.textContent="Zentra-Flow · "+VERSION;buttons.forEach(b=>b.disabled=false);try{sessionInfo.textContent=cacheDescription(loadFollowers());}catch(e){sessionInfo.textContent=e.message;}}}
-    function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=()=>{try{action();}catch(e){show(true);log("Operação interrompida:",e.message);}};}
-    add("brand","Administração","Diagnóstico, dados e módulos",()=>{show(false);openAdmin();});
-    add("download","Exportar","Salvar seguidores localmente",()=>run(exportFollowers,"Exportando…"));
-    add("close","Limpar dados","Apagar lista local desta conta",()=>run(clearFollowers,"Limpando…"));
+    function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.dataset.feature=icon;btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=()=>{try{action();}catch(e){show(true);log("Operação interrompida:",e.message);}};}
+    add("admin","Central de controle","Diagnóstico e dados",()=>{show(false);openAdmin();});
+    add("download","Sincronizar seguidores","Armazenamento local",()=>run(exportFollowers,"Exportando…"));
+    add("trash","Limpar dados","Apagar lista local desta conta",()=>run(clearFollowers,"Limpando…"));
     add("users","Não seguidores","Comparar listas localmente",()=>{show(false);unfollowNonFollowers();});
-    add("users","Follow · Revisão","Abrir perfis visíveis individualmente",()=>{show(false);openVisibleProfiles();});
-    add("post","Comentários","Preparar e inserir rascunhos",()=>{show(false);openMentions(false);});
-    add("story","Stories","Selecionar menções",()=>{show(false);openMentions(true);});
+    add("scan","Follow · Revisão","Abrir perfis visíveis individualmente",()=>{show(false);openVisibleProfiles();});
+    add("post","Comentários","Rascunhos e revisão",()=>{show(false);openMentions(false);});
+    add("story","Stories","Seleção e revisão",()=>{show(false);openMentions(true);});
     host.addEventListener("keydown",e=>{if(e.key==="Escape"){show(false);toggle.focus();}});document.body.append(host);
     if(typeof GM_registerMenuCommand==="function"){GM_registerMenuCommand("Abrir Zentra-Flow "+VERSION,()=>show(true));GM_registerMenuCommand("Administração Zentra-Flow",()=>openAdmin());}
 
@@ -127,10 +141,10 @@
         const admin=document.createElement("div");admin.id="zf-admin";admin.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647";
         const shadow=admin.attachShadow({mode:"open"}),style=document.createElement("style");
         style.textContent="*{box-sizing:border-box}section{width:min(430px,calc(100vw - 36px));max-height:75vh;overflow:auto;background:#161b26f5;backdrop-filter:blur(24px);color:#f5f3ff;border:1px solid #a5b4fc55;border-radius:24px;padding:18px;font:14px system-ui}h2{font-size:19px;margin:0}h3{font-size:13px;color:#c5baff;text-transform:uppercase;letter-spacing:.08em}header,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}button,a{font:inherit;color:white;background:#292f49;border:1px solid #a5b4fc55;border-radius:12px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.45}a{display:inline-block;text-decoration:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0d14;padding:12px;border-radius:12px;font:12px system-ui}p{line-height:1.5;color:#c5cbe0}button:focus-visible,a:focus-visible{outline:2px solid #a5b4fc}";
-        shadow.append(style);
+        shadow.append(style);applyDesign(shadow);
         const view=document.createElement("section");view.setAttribute("aria-label","Administração Zentra-Flow");shadow.append(view);
         const make=(tag,value,parent=view)=>{const e=document.createElement(tag);e.textContent=value;parent.append(e);return e;};
-        const header=make("header","");make("h2","Administração · "+VERSION,header);
+        const header=make("header","");make("h2","Central de controle · "+VERSION,header);
         make("button","Fechar",header).onclick=()=>admin.remove();
         make("h3","Diagnóstico da instalação");
         const report=make("pre","");report.setAttribute("role","status");
@@ -247,7 +261,7 @@ return (async () => {
         const host=document.createElement("div");host.id="zf-review-panel";host.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647";
         const shadow=host.attachShadow({mode:"open"}),style=document.createElement("style");
         style.textContent="section{width:min(380px,calc(100vw - 36px));max-height:65vh;overflow:auto;box-sizing:border-box;background:#161b26;color:#f5f3ff;border:1px solid #a5b4fc55;border-radius:24px;padding:18px;font:14px system-ui}button{padding:9px 12px;border-radius:12px;border:1px solid #a5b4fc55;background:#292f49;color:white;cursor:pointer}input{max-width:100%;margin:12px 0}a{color:#c5baff;display:block;padding:6px 0;overflow-wrap:anywhere}p{line-height:1.4}";
-        shadow.append(style);
+        shadow.append(style);applyDesign(shadow);
         const panel=document.createElement("section");shadow.append(panel);
         const make=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;panel.append(node);return node;};
         make("h2","Comparar listas");make("p","Importe o arquivo following.json da exportação oficial de sua própria conta para comparar com a lista local. Resultado informativo; nenhuma conta será seguida ou removida pelo script.");
@@ -277,7 +291,7 @@ return (async () => {
         const host=document.createElement("div");host.id="zf-visible-profiles";host.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647";
         const shadow=host.attachShadow({mode:"open"}),style=document.createElement("style");
         style.textContent="section{box-sizing:border-box;width:min(380px,calc(100vw - 36px));max-height:65vh;overflow:auto;background:#161b26f5;backdrop-filter:blur(24px);color:#f5f3ff;border:1px solid #a5b4fc55;border-radius:24px;padding:18px;font:14px system-ui}button,a{font:inherit;color:white;background:#292f49;border:1px solid #a5b4fc55;border-radius:12px;padding:9px 12px;cursor:pointer}a{display:block;margin:6px 0;overflow-wrap:anywhere;text-decoration:none}p{line-height:1.5}h2{font-size:18px}button{margin-right:8px}";
-        shadow.append(style);const panel=document.createElement("section");shadow.append(panel);
+        shadow.append(style);applyDesign(shadow);const panel=document.createElement("section");shadow.append(panel);
         const make=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;panel.append(e);return e;};
         make("h2","Follow · Revisão");make("p",names.size+" possíveis perfis com links visíveis. Abra um perfil individualmente e decida se deseja segui-lo. Não são verificadas relações de follow.");
         make("button","Fechar").onclick=()=>host.remove();
@@ -325,7 +339,7 @@ if(existing){if(existing.dataset.mode==="comments"&&existing.dataset.account===a
 const host=document.createElement("div");host.id=id;host.dataset.mode="comments";host.dataset.account=account;host.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647;max-width:calc(100vw - 36px)";
 const shadow=host.attachShadow({mode:"open"}),style=document.createElement("style");
 style.textContent="*{box-sizing:border-box}section{width:min(420px,calc(100vw - 36px));max-height:72vh;overflow:auto;background:#161b26f5;backdrop-filter:blur(24px);color:#f5f3ff;font:14px system-ui;padding:18px;border:1px solid #a5b4fc55;border-radius:24px;box-shadow:0 16px 48px #0008}header,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}h2{font-size:18px;margin:0}p{color:#c5cbe0;line-height:1.4}button,input,textarea{font:inherit}button{color:white;background:#292f49;border:1px solid #a5b4fc55;border-radius:12px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}.primary{background:#633bc0}input[type=search],textarea{width:100%;padding:10px;border-radius:12px;border:1px solid #a5b4fc55;background:#202539;color:white}input[type=file]{max-width:100%;margin:8px 0}.list{max-height:24vh;overflow:auto;margin:10px 0;border:1px solid #a5b4fc33;border-radius:12px}label{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #a5b4fc22}input[type=checkbox],progress{accent-color:#a5b4fc}progress{width:100%}textarea{min-height:80px;resize:vertical}.actions{margin:8px 0}[hidden]{display:none!important}";
-shadow.append(style);
+shadow.append(style);applyDesign(shadow);
 const make=(tag,text,parent)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
 const panel=make("section","",shadow);panel.setAttribute("aria-label","Zentra-Flow comentários");
 const header=make("header","",panel);make("h2","Zentra-Flow · Comentários",header);
@@ -395,7 +409,7 @@ document.body.append(host);pickField({target:document.activeElement});document.a
     const shadow = root.attachShadow({mode:"open"});
     const css = document.createElement("style");
     css.textContent = "*{box-sizing:border-box}section{width:min(520px,92vw);max-height:calc(100dvh - 24px);overflow:auto;background:#161b26ed;backdrop-filter:blur(24px) saturate(1.3);color:#f5f3ff;font:14px system-ui;padding:20px;border:1px solid #a5b4fc55;border-radius:28px;box-shadow:0 20px 70px #0008}header,.actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h2{font-size:20px;margin:0}p{color:#bbb;line-height:1.5}button,input,textarea{font:inherit}button{background:#292f49;color:white;border:1px solid #a5b4fc38;border-radius:14px;padding:10px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{background:#633bc0}input[type=search],textarea{display:block;width:100%;padding:10px;border:1px solid #555;border-radius:8px;background:#202539;color:white}input[type=file]{max-width:100%;margin:10px 0}.list{max-height:30vh;overflow:auto;border:1px solid #444;border-radius:8px;margin:12px 0}label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #333;cursor:pointer}input[type=checkbox]{accent-color:#769aff;width:18px;height:18px}.actions{justify-content:flex-start;margin-top:10px}[hidden]{display:none!important}textarea{min-height:72px;resize:vertical}.error{color:#fca5a5}";
-    shadow.append(css);
+    shadow.append(css);applyDesign(shadow);
     const make = (tag, text, parent) => {
         const node = document.createElement(tag);
         if(text) node.textContent = text;
