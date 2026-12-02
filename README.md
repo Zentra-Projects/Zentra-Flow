@@ -1,15 +1,15 @@
 <div align="center">
 
-<a href="https://github.com/Zentra-Projects/Zentra-Flow"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/assets/cover.svg" alt="Zentra-Flow — Social Workflow Toolkit" width="100%"></a>
+<a href="https://github.com/Zentra-Projects/Zentra-Flow"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/assets/cover.svg" alt="Zentra Flow Studio — Social Workspace" width="100%"></a>
 
-# ZENTRA-FLOW
+# ZENTRA FLOW STUDIO
 
-**SOCIAL WORKFLOW TOOLKIT**
+**SOCIAL WORKSPACE · LOCAL FIRST**
 
 *Controle sua conta. Organize seu fluxo. Trabalhe com simplicidade.*
 
 [![Zentra Projects](https://img.shields.io/badge/ZENTRA-PROJECTS-312E81?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Zentra-Projects)
-[![Versão](https://img.shields.io/badge/VERSÃO-0.2.9-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
+[![Versão](https://img.shields.io/badge/VERSÃO-0.3.0-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
 [![Instalação](https://img.shields.io/badge/INSTALAR-VIOLENTMONKEY-3B82F6?style=for-the-badge&logo=javascript&logoColor=white)](https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/instagram-toolkit.user.js)
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
@@ -31,7 +31,7 @@
 **Zentra-Flow** é o toolkit independente da Zentra Projects para organização da própria conta no Instagram Web. A edição userscript integra ferramentas em um painel flutuante, sem exigir a abertura do console a cada utilização.
 
 > [!IMPORTANT]
-> A versão **0.2.9** está publicada na `main`, com a edição de homologação sincronizada. Os scripts avulsos legados são distintos do userscript integrado. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
+> A versão **0.3.0** está publicada na `main`, com a edição de homologação sincronizada. Os scripts avulsos legados são distintos do userscript integrado. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
 
 ## 02 / MÓDULOS
 
@@ -54,7 +54,7 @@ O painel registra o andamento de exportação e verificação. Nenhuma ação de
 </div>
 
 1. Instale o Violentmonkey em um navegador compatível.
-2. Revise o [código-fonte da edição beta](https://github.com/Zentra-Projects/Zentra-Flow/blob/main/instagram-toolkit.user.js) e abra o link de instalação.
+2. Revise o [código-fonte da versão principal](https://github.com/Zentra-Projects/Zentra-Flow/blob/main/instagram-toolkit.user.js) e abra o link de instalação.
 3. Confirme no gerenciador de userscripts. Se tiver uma versão anterior, desative-a para evitar duplicidade.
 4. Abra [Instagram Web](https://www.instagram.com/) na própria conta e recarregue.
 5. Clique na ilha flutuante **Zentra-Flow**, no canto inferior direito, ou no comando do menu da extensão.
@@ -65,31 +65,33 @@ As URLs de instalação e atualização apontam para a `main`. Não é necessár
 
 | Ferramenta | Procedimento |
 | :--- | :--- |
-| Exportação | Abra Exportar, confirme e confira a quantidade de seguidores salvos localmente com o perfil. |
+| Exportação | Abra Sincronizar seguidores, confirme e confira a quantidade de seguidores salvos localmente com o perfil. |
 | Não seguidores | Abra Não seguidores e importe o `following.json` da exportação oficial. Revise o resultado; o módulo não altera relacionamentos. |
-| Posts | Use a lista local ou importe arquivos `followers*.json`, selecione até 20 perfis pertinentes, prepare os rascunhos, copie e publique manualmente. Clique em Já publiquei para registrar e carregar o próximo rascunho. Recolha o painel sem perder o progresso. |
+| Posts | Use a lista local sem importar arquivos, selecione até 20 perfis pertinentes, prepare os rascunhos, copie e publique manualmente. Clique em Já publiquei para registrar e carregar o próximo rascunho. Recolha o painel sem perder o progresso. |
 | Stories | Use a lista local ou importe arquivos JSON, revise e copie as menções pertinentes. No editor do Story, selecione os perfis sugeridos para ativar as menções. |
 
 ## 04 / DESIGN SYSTEM
 
 <table>
-<tr><td width="24%" align="center"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/assets/logo.svg" width="132" alt="Marca Zentra-Flow"></td><td><b>ZENTRA-FLOW</b><br>Material UX · Liquid Glass · Dynamic Island<br><br>Marca vetorial em Z, superfícies escuras, gradientes azul/violeta/magenta e interface responsiva com ícones SVG incorporados.</td></tr>
+<tr><td width="24%" align="center"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/assets/logo.svg" width="132" alt="Marca Zentra-Flow"></td><td><b>ZENTRA-FLOW</b><br>Material UX · Liquid Glass · Dynamic Island<br><br>Monograma vetorial Flow, superfícies em azul noturno, gradiente violeta/azul/menta e interface responsiva com ícones SVG próprios.</td></tr>
 </table>
 
 | Token | Cor |
 | :--- | :--- |
-| Background | ![0B0D14](https://img.shields.io/badge/%230B0D14-0B0D14?style=flat-square) |
-| Surface | ![161B26](https://img.shields.io/badge/%23161B26-161B26?style=flat-square) |
-| Indigo | ![312E81](https://img.shields.io/badge/%23312E81-312E81?style=flat-square) |
-| Electric blue | ![3B82F6](https://img.shields.io/badge/%233B82F6-3B82F6?style=flat-square) |
+| Background | ![0C111C](https://img.shields.io/badge/%230C111C-0C111C?style=flat-square) |
+| Surface | ![141C2B](https://img.shields.io/badge/%23141C2B-141C2B?style=flat-square) |
+| Panel | ![1B2639](https://img.shields.io/badge/%231B2639-1B2639?style=flat-square) |
+| Text | ![F0F4FC](https://img.shields.io/badge/%23F0F4FC-F0F4FC?style=flat-square) |
+| Muted | ![A9B7CC](https://img.shields.io/badge/%23A9B7CC-A9B7CC?style=flat-square) |
+| Accent | ![A3B8FF](https://img.shields.io/badge/%23A3B8FF-A3B8FF?style=flat-square) |
+| Flow mint | ![64DFC8](https://img.shields.io/badge/%2364DFC8-64DFC8?style=flat-square) |
+| Electric blue | ![4D7BFE](https://img.shields.io/badge/%234D7BFE-4D7BFE?style=flat-square) |
 | Violet | ![8B5CF6](https://img.shields.io/badge/%238B5CF6-8B5CF6?style=flat-square) |
-| Magenta | ![EC4899](https://img.shields.io/badge/%23EC4899-EC4899?style=flat-square) |
-| Soft indigo | ![A5B4FC](https://img.shields.io/badge/%23A5B4FC-A5B4FC?style=flat-square) |
 
 - **Material UX:** cards, hierarquia, estados de interação e foco de teclado.
 - **Liquid Glass:** superfícies translúcidas, blur e bordas suaves.
 - **Dynamic Island:** lançador compacto com estado contextual durante operações.
-- **Motion:** transições e suporte a `prefers-reduced-motion` no painel principal.
+- **Motion:** transições e suporte a `prefers-reduced-motion` em todos os painéis.
 - **Assets:** [Logo SVG](https://github.com/Zentra-Projects/Zentra-Flow/blob/main/assets/logo.svg) · [Capa SVG](https://github.com/Zentra-Projects/Zentra-Flow/blob/main/assets/cover.svg).
 
 ## 05 / ARQUITETURA
@@ -123,6 +125,13 @@ flowchart TD
 | Dados | GM storage / JSON / File API | Persistência por conta e importação opcional |
 | Rede | Fetch API | Consultas de leitura na própria sessão do Instagram |
 
+### Referências técnicas
+
+- [Metadados de userscripts — Violentmonkey](https://violentmonkey.github.io/api/metadata-block/)
+- [APIs GM — Violentmonkey](https://violentmonkey.github.io/api/gm/)
+- [Shadow DOM — MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM)
+- [Redução de movimento — MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion)
+
 ## 06 / MAPA DO REPOSITÓRIO
 
 Estrutura da versão principal:
@@ -147,7 +156,7 @@ Os quatro scripts originais continuam acessíveis na `main` para revisão. Para 
 | Parâmetro da edição beta | Valor |
 | :--- | :--- |
 | Comparação de seguidos | Somente leitura; arquivo following.json |
-| Seleção local em comentários | Até 10 |
+| Rascunhos de comentários | Até 10 menções por rascunho; 20 perfis selecionados por preparação |
 | Seleção local em Stories | Até 20 |
 | Arquivos aceitos nas menções | `followers.json`, `followers_1.json`, `followers_2.json` e equivalentes numerados |
 
@@ -157,7 +166,7 @@ O script avulso legado de unfollow não integra a edição atual e não foi homo
 
 ### Lista local de seguidores
 
-Clique em **Exportar** para atualizar a lista local. Abra **Comentários** ou **Stories** para carregar os dados já salvos. Use **Limpar dados** para apagar a lista da conta atual. Os registros ficam no armazenamento do gerenciador de userscripts, persistem após recarregar a página e podem ser removidos ao desinstalar o script ou limpar os dados da extensão. Não são gravados em cookies HTTP, que têm capacidade limitada e acompanham requisições. O JSON manual permanece opcional. A lista é um retrato do momento da exportação; atualize quando necessário. O progresso dos rascunhos continua apenas em memória. Os scripts avulsos originais ainda usam arquivos JSON.
+Clique em **Sincronizar seguidores** para atualizar a lista local. Abra **Comentários** ou **Stories** para carregar os dados já salvos. Use **Limpar dados** para apagar a lista da conta atual. Os registros ficam no armazenamento do gerenciador de userscripts, persistem após recarregar a página e podem ser removidos ao desinstalar o script ou limpar os dados da extensão. Não são gravados em cookies HTTP, que têm capacidade limitada e acompanham requisições. O JSON manual permanece opcional. A lista é um retrato do momento da exportação; atualize quando necessário. O progresso dos rascunhos continua apenas em memória. Os scripts avulsos originais ainda usam arquivos JSON.
 
 ## 08 / SEGURANÇA E PRIVACIDADE
 
@@ -165,7 +174,7 @@ Clique em **Exportar** para atualizar a lista local. Abra **Comentários** ou **
 | :--- | :--- |
 | Escopo | `https://www.instagram.com/*` |
 | Execução de ferramentas | Solicitação explícita do usuário |
-| Permissão do gerenciador | `GM_registerMenuCommand`, `GM_getValue`, `GM_setValue`, `GM_deleteValue` |
+| Permissão do gerenciador | `GM_info`, `GM_registerMenuCommand`, `GM_getValue`, `GM_setValue`, `GM_deleteValue` |
 | Bibliotecas externas em runtime | Nenhuma |
 | Telemetria própria | Não implementada |
 | Credenciais | Não enviadas a terceiros pelo script |
@@ -173,7 +182,7 @@ Clique em **Exportar** para atualizar a lista local. Abra **Comentários** ou **
 | Auditoria | Registro de atividade em memória no painel |
 
 > [!WARNING]
-> A função de exportação depende de endpoints internos e da sessão do Instagram. A comparação utiliza arquivos locais. Podem falhar, omitir registros ou sofrer restrições. Não há garantia contra bloqueios de conta. A execução no contexto de página pode ser afetada por CSP ou pelo navegador. Revise o código, respeite os termos da plataforma, use somente a própria conta e não compartilhe arquivos contendo dados de seguidores.
+> A função de exportação depende de endpoints internos e da sessão do Instagram. A comparação utiliza arquivos locais. Podem falhar, omitir registros ou sofrer restrições. Não há garantia contra bloqueios de conta. A injeção usa `@inject-into auto` para que o Violentmonkey escolha o contexto conforme a compatibilidade do navegador; teste real pendente. Revise o código, respeite os termos da plataforma, use somente a própria conta e não compartilhe arquivos contendo dados de seguidores.
 
 ## 09 / VALIDAÇÃO E PUBLICAÇÃO
 
@@ -189,6 +198,15 @@ Clique em **Exportar** para atualizar a lista local. Abra **Comentários** ou **
 Para desenvolvimento local: `node --check instagram-toolkit.user.js` na branch beta. A checagem sintática não substitui testes de interface ou integração.
 
 ## 10 / CHANGELOG
+
+### v0.3.0 — 02/12/2026
+
+- Identidade Zentra Flow Studio, monograma próprio e capa vetorial renovados.
+- Design system compartilhado, tokens semânticos e ícones vetoriais por função.
+- Central de controle, launcher com versão, cards responsivos e suporte à redução de movimento em todos os painéis.
+- JavaScript nativo, CSS e Shadow DOM; `@inject-into auto`, permissão explícita GM_info, sem dependências adicionais.
+- Nome técnico, namespace, armazenamento por conta e URL de atualização preservados.
+- Nenhuma alteração no escopo de ações manuais. Sintaxe validada; homologação visual e integração real pendentes.
 
 ### v0.2.9 — 02/12/2026
 
