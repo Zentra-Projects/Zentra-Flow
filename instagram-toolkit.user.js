@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zentra-Flow | Social Workflow Toolkit
 // @namespace    https://github.com/Zentra-Projects/Zentra-Flow
-// @version      0.2.5
+// @version      0.2.6
 // @description  Ferramentas para gerenciar a própria conta, com execução manual.
 // @author       jarodofc
 // @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
@@ -50,7 +50,7 @@
     const sessionInfo=make("div","Controle local · Ações manuais",panel);sessionInfo.className="session";
     make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
     const status=make("pre","Pronto.",panel);status.setAttribute("role","log");status.setAttribute("aria-live","polite");
-    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.5",footer);
+    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.6",footer);
     const toggle=make("button","",root);toggle.id="toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
     toggle.append(glyph("brand"));const island=make("span","Zentra-Flow",toggle);island.className="island-label";make("span","",toggle).className="dot";
     function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open){try{sessionInfo.textContent=cacheDescription(loadFollowers());}catch(e){sessionInfo.textContent=e.message;}}}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
@@ -62,7 +62,8 @@
     add("download","Exportar","Salvar seguidores localmente",()=>run(exportFollowers,"Exportando…"));
     add("close","Limpar dados","Apagar lista local desta conta",()=>run(clearFollowers,"Limpando…"));
     add("users","Não seguidores","Comparar listas localmente",()=>{show(false);unfollowNonFollowers();});
-    add("post","Comentários","Preparar menções",()=>{show(false);openMentions(false);});
+    add("users","Follow · Revisão","Abrir perfis visíveis individualmente",()=>{show(false);openVisibleProfiles();});
+    add("post","Comentários","Preparar e inserir rascunhos",()=>{show(false);openMentions(false);});
     add("story","Stories","Selecionar menções",()=>{show(false);openMentions(true);});
     host.addEventListener("keydown",e=>{if(e.key==="Escape"){show(false);toggle.focus();}});document.body.append(host);
     if(typeof GM_registerMenuCommand==="function")GM_registerMenuCommand("Abrir Zentra-Flow",()=>show(true));
@@ -205,6 +206,44 @@ return (async () => {
         const results=make("div","");
         input.onchange=async()=>{results.replaceChildren();try{if(followerAccount()!==account)throw Error("A conta mudou. Reabra o painel.");const file=input.files[0];if(!file)return;const payload=JSON.parse(await file.text());const rows=Array.isArray(payload)?payload:payload?.relationships_following;if(!Array.isArray(rows))throw Error("Estrutura following.json inválida.");const names=new Set();for(const row of rows){for(const item of Array.isArray(row?.string_list_data)?row.string_list_data:[]){const n=String(item?.value||row?.title||"").trim().toLowerCase();if(/^[a-z0-9._]{1,30}$/.test(n))names.add(n);}}if(followerAccount()!==account)throw Error("A conta mudou. Reabra o painel.");const followers=new Set(data.names),diff=[...names].filter(n=>!followers.has(n)).sort();status.textContent=names.size+" perfis importados; "+diff.length+" ausentes da lista local. Verifique a atualidade dos dados.";for(const n of diff){const link=document.createElement("a");link.href="https://www.instagram.com/"+n+"/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="@"+n;results.append(link);}}catch(e){status.textContent=e.message;}};document.body.append(host);
     }
+    
+    function visibleProfileName(href){
+        try{const url=new URL(href,location.origin);if(url.origin!==location.origin)return null;
+        const match=url.pathname.match(/^\/([a-z0-9._]{1,30})\/?$/i);
+        if(!match||/^(accounts|explore|direct|reels?|stories|p|tv|about|privacy|terms|developer|legal|challenge|web|api|emails|notifications|settings|search)$/i.test(match[1]))return null;
+        return match[1].toLowerCase();}catch{return null;}
+    }
+    function openVisibleProfiles(){
+        const account=followerAccount();
+        document.getElementById("zf-visible-profiles")?.remove();
+        const names=new Set();
+        for(const link of document.querySelectorAll("a[href]")){
+            const rect=link.getBoundingClientRect(),css=getComputedStyle(link);
+            if(rect.width<=0||rect.height<=0||rect.bottom<=0||rect.right<=0||rect.top>=innerHeight||rect.left>=innerWidth||css.visibility==="hidden"||css.display==="none")continue;
+            const n=visibleProfileName(link.getAttribute("href"));if(n)names.add(n);
+        }
+        const host=document.createElement("div");host.id="zf-visible-profiles";host.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647";
+        const shadow=host.attachShadow({mode:"open"}),style=document.createElement("style");
+        style.textContent="section{box-sizing:border-box;width:min(380px,calc(100vw - 36px));max-height:65vh;overflow:auto;background:#161b26f5;backdrop-filter:blur(24px);color:#f5f3ff;border:1px solid #a5b4fc55;border-radius:24px;padding:18px;font:14px system-ui}button,a{font:inherit;color:white;background:#292f49;border:1px solid #a5b4fc55;border-radius:12px;padding:9px 12px;cursor:pointer}a{display:block;margin:6px 0;overflow-wrap:anywhere;text-decoration:none}p{line-height:1.5}h2{font-size:18px}button{margin-right:8px}";
+        shadow.append(style);const panel=document.createElement("section");shadow.append(panel);
+        const make=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;panel.append(e);return e;};
+        make("h2","Follow · Revisão");make("p",names.size+" possíveis perfis com links visíveis. Abra um perfil individualmente e decida se deseja segui-lo. Não são verificadas relações de follow.");
+        make("button","Fechar").onclick=()=>host.remove();
+        make("button","Atualizar visão").onclick=()=>{if(followerAccount()!==account){host.remove();return;}openVisibleProfiles();};
+        for(const name of [...names].sort()){const a=make("a","@"+name);a.href="https://www.instagram.com/"+name+"/";a.target="_blank";a.rel="noopener noreferrer";a.onclick=e=>{try{if(followerAccount()!==account){e.preventDefault();host.remove();}}catch{e.preventDefault();host.remove();}};}
+        if(!names.size)make("p","Nenhum link de perfil visível. Abra uma lista de perfis e atualize.");
+        document.body.append(host);
+    }
+    function insertReviewedDraft(field,text){
+        if(!(field instanceof HTMLTextAreaElement)||!field.isConnected||field.disabled||field.readOnly)throw Error("Escolha uma caixa de comentário editável.");
+        if(field.value.trim())throw Error("O campo já contém texto. Revise e limpe manualmente antes de inserir.");
+        const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value")?.set;
+        if(!setter)throw Error("Campo incompatível. Use Copiar rascunho.");
+        setter.call(field,text);field.dispatchEvent(new Event("input",{bubbles:true}));
+        field.focus();
+        if(field.value!==text)throw Error("O editor não aceitou o rascunho. Use Copiar rascunho.");
+    }
+
     function openCommentDrafts(){
 "use strict";
 const id="si-mention-picker", existing=document.getElementById(id);
@@ -235,8 +274,12 @@ const label=make("p","",drafts),progress=make("progress","",drafts);progress.set
 const output=make("textarea","",drafts);output.setAttribute("aria-label","Rascunho atual");output.readOnly=true;
 const actions=make("div","",drafts);actions.className="actions";
 const copy=make("button","Copiar rascunho",actions);copy.className="primary";
+const insert=make("button","Inserir no comentário",actions);
+let targetField=null;
+const targetInfo=make("p","Clique na caixa de comentário do Instagram para selecioná-la.",drafts);
+function pickField(e){const field=e.target;if(!(field instanceof HTMLTextAreaElement)||field.getRootNode()!==document)return;const hint=[field.getAttribute("aria-label"),field.getAttribute("placeholder")].filter(Boolean).join(" ");if(!/coment|comment/i.test(hint))return;targetField=field;targetInfo.textContent="Caixa de comentário selecionada.";}
 const done=make("button","Já publiquei",actions),back=make("button","Voltar à seleção",actions);
-make("p","Cole e publique você mesmo. Depois, clique em Já publiquei para carregar o próximo rascunho. Nenhum comentário é enviado pelo script.",drafts);
+make("p","Clique na caixa de comentário do Instagram e use Inserir no comentário ou Copiar rascunho. Publique manualmente; Já publiquei prepara o próximo rascunho selecionado. Nenhum comentário é enviado pelo script.",drafts);
 let names=[],queue=[],index=0,version=0,page=0;const chosen=new Set(),registered=new Set();
 const cap=20,perComment=10,pageSize=50;
 function assertAccount(){if(followerAccount()!==account){host.remove();throw Error("A conta foi alterada. Reabra o painel.");}}
@@ -251,10 +294,11 @@ search.oninput=()=>{page=0;render();};prev.onclick=()=>{page--;render();};next.o
 function showDraft(){
 progress.max=Math.max(1,queue.length);progress.value=index;
 const current=queue[index];label.textContent=current?"Rascunho "+(index+1)+" de "+queue.length:"Rascunhos selecionados concluídos";
-output.value=current?current.map(n=>"@"+n).join(" "):"";copy.disabled=done.disabled=!current;
+output.value=current?current.map(n=>"@"+n).join(" "):"";copy.disabled=done.disabled=insert.disabled=!current;
 status.textContent=current?"Revise o rascunho e publique manualmente.":"Seleção concluída. O registro é local, não uma confirmação do Instagram.";
 }
 start.onclick=()=>{assertAccount();const arr=[...chosen].filter(n=>!registered.has(n));if(!arr.length)return;queue=[];for(let i=0;i<arr.length;i+=perComment)queue.push(arr.slice(i,i+perComment));index=0;selection.hidden=true;drafts.hidden=false;input.disabled=cached.disabled=true;showDraft();};
+insert.onclick=()=>{try{assertAccount();if(!queue[index])return;if(!targetField)throw Error("Clique primeiro na caixa de comentário do Instagram.");insertReviewedDraft(targetField,output.value);status.textContent="Rascunho inserido. Revise e publique manualmente.";targetField=null;targetInfo.textContent="Selecione a caixa de comentário para uma nova inserção.";}catch(e){status.textContent=e.message;}};
 copy.onclick=async()=>{assertAccount();if(!queue[index])return;try{await navigator.clipboard.writeText(output.value);status.textContent="Copiado. Cole no comentário do Instagram.";}catch{output.focus();output.select();status.textContent="Pressione Ctrl+C para copiar."; }};
 done.onclick=()=>{assertAccount();if(!queue[index]||!confirm("Confirma que publicou manualmente este rascunho com todas as menções?"))return;for(const n of queue[index]){registered.add(n);chosen.delete(n);}index++;showDraft();};
 back.onclick=()=>{if(index<queue.length&&!confirm("Descartar os rascunhos ainda não publicados?"))return;queue=[];index=0;drafts.hidden=true;selection.hidden=false;input.disabled=cached.disabled=false;page=0;render();};
@@ -263,7 +307,7 @@ input.onchange=async()=>{const token=++version,files=[...input.files];selection.
 function applyLocal(data){assertAccount();names=data.names;chosen.clear();registered.clear();queue=[];index=0;page=0;search.value="";drafts.hidden=true;selection.hidden=false;render();status.textContent=cacheDescription(data)+". Selecione perfis pertinentes.";}
 function readLocal(){try{if((chosen.size||registered.size)&&!confirm("Recarregar a lista e reiniciar o progresso local?"))return;const data=loadFollowers(account);if(!data){status.textContent=cacheDescription(null);return;}applyLocal(data);}catch(e){status.textContent=e.message;}}
 cached.onclick=readLocal;
-document.body.append(host);readLocal();
+document.body.append(host);document.addEventListener("focusin",pickField,true);const watcher=new MutationObserver(()=>{if(!host.isConnected){document.removeEventListener("focusin",pickField,true);watcher.disconnect();}});watcher.observe(document.body,{childList:true});readLocal();
 }
     function openMentions(story) {
     if(!story){openCommentDrafts();return;}
