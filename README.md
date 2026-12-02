@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/Zentra-Projects/Zentra-Flow"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/assets/cover.svg" alt="Zentra-Flow — Social Workflow Toolkit" width="100%"></a>
+<a href="https://github.com/Zentra-Projects/Zentra-Flow"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/assets/cover.svg" alt="Zentra-Flow — Social Workflow Toolkit" width="100%"></a>
 
 # ZENTRA-FLOW
 
@@ -9,8 +9,8 @@
 *Controle sua conta. Organize seu fluxo. Trabalhe com simplicidade.*
 
 [![Zentra Projects](https://img.shields.io/badge/ZENTRA-PROJECTS-312E81?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Zentra-Projects)
-[![Versão](https://img.shields.io/badge/VERSÃO-0.2.3%20BETA-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
-[![Instalação](https://img.shields.io/badge/INSTALAR-VIOLENTMONKEY-3B82F6?style=for-the-badge&logo=javascript&logoColor=white)](https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js)
+[![Versão](https://img.shields.io/badge/VERSÃO-0.2.5-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
+[![Instalação](https://img.shields.io/badge/INSTALAR-VIOLENTMONKEY-3B82F6?style=for-the-badge&logo=javascript&logoColor=white)](https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/instagram-toolkit.user.js)
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
 [![HTML5](https://img.shields.io/badge/HTML5-DOM-E34F26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/docs/Web/API/Document_Object_Model)
@@ -31,14 +31,14 @@
 **Zentra-Flow** é o toolkit independente da Zentra Projects para organização da própria conta no Instagram Web. A edição userscript integra quatro ferramentas em um painel flutuante, sem exigir a abertura do console a cada utilização.
 
 > [!IMPORTANT]
-> A versão **0.2.3 BETA** está disponível na branch de homologação `feat/violentmonkey`. O código original permanece na `main`; esta documentação é o ponto de entrada para ambas as versões. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
+> A versão **0.2.5** está publicada na `main`, com a edição de homologação sincronizada. Os scripts avulsos legados são distintos do userscript integrado. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
 
 ## 02 / MÓDULOS
 
 | Módulo | Função | Controle |
 | :--- | :--- | :--- |
 | ![JSON](https://img.shields.io/badge/01-EXPORTAR-3B82F6?style=flat-square) | Exportação e armazenamento local de seguidores | Leitura após confirmação |
-| ![Perfis](https://img.shields.io/badge/02-NÃO%20SEGUIDORES-8B5CF6?style=flat-square) | Comparação de seguidores e seguidos; revisão e unfollow | Confirmação explícita; até 10 no userscript |
+| ![Perfis](https://img.shields.io/badge/02-NÃO%20SEGUIDORES-8B5CF6?style=flat-square) | Comparação local de seguidores e seguidos | Consulta e revisão individual, sem unfollow automático |
 | ![Posts](https://img.shields.io/badge/03-POSTS-EC4899?style=flat-square) | Preparação de menções para comentários | Seleção, cópia e registro manual |
 | ![Stories](https://img.shields.io/badge/04-STORIES-6366F1?style=flat-square) | Preparação de menções para Stories | Seleção e cópia manual |
 
@@ -49,31 +49,31 @@ O painel registra o andamento de exportação e verificação. Nenhuma ação de
 <div align="center">
 
 <a href="https://violentmonkey.github.io/"><img src="https://img.shields.io/badge/01-OBTER%20VIOLENTMONKEY-161B26?style=for-the-badge&logo=javascript&logoColor=F7DF1E" alt="Obter Violentmonkey"></a>
-<a href="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js"><img src="https://img.shields.io/badge/02-INSTALAR%20ZENTRA--FLOW-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="Instalar Zentra-Flow"></a>
+<a href="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/instagram-toolkit.user.js"><img src="https://img.shields.io/badge/02-INSTALAR%20ZENTRA--FLOW-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="Instalar Zentra-Flow"></a>
 
 </div>
 
 1. Instale o Violentmonkey em um navegador compatível.
-2. Revise o [código-fonte da edição beta](https://github.com/Zentra-Projects/Zentra-Flow/blob/feat/violentmonkey/instagram-toolkit.user.js) e abra o link de instalação.
+2. Revise o [código-fonte da edição beta](https://github.com/Zentra-Projects/Zentra-Flow/blob/main/instagram-toolkit.user.js) e abra o link de instalação.
 3. Confirme no gerenciador de userscripts. Se tiver uma versão anterior, desative-a para evitar duplicidade.
 4. Abra [Instagram Web](https://www.instagram.com/) na própria conta e recarregue.
 5. Clique na ilha flutuante **Zentra-Flow**, no canto inferior direito, ou no comando do menu da extensão.
 
-As URLs de atualização desta beta apontam para a branch de homologação. Não é necessário instalar Node.js, npm, banco de dados ou servidor.
+As URLs de instalação e atualização apontam para a `main`. Não é necessário instalar Node.js, npm, banco de dados ou servidor.
 
 ### Utilização
 
 | Ferramenta | Procedimento |
 | :--- | :--- |
 | Exportação | Abra Exportar, confirme e confira a quantidade de seguidores salvos localmente com o perfil. |
-| Não seguidores | Abra Não seguidores, revise o resultado e confirme apenas se concordar com os perfis selecionados. |
+| Não seguidores | Abra Não seguidores e importe o `following.json` da exportação oficial. Revise o resultado; o módulo não altera relacionamentos. |
 | Posts | Use a lista local ou importe arquivos `followers*.json`, selecione até 20 perfis pertinentes, prepare os rascunhos, copie e publique manualmente. Clique em Já publiquei para registrar e carregar o próximo rascunho. Recolha o painel sem perder o progresso. |
 | Stories | Use a lista local ou importe arquivos JSON, revise e copie as menções pertinentes. No editor do Story, selecione os perfis sugeridos para ativar as menções. |
 
 ## 04 / DESIGN SYSTEM
 
 <table>
-<tr><td width="24%" align="center"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/assets/logo.svg" width="132" alt="Marca Zentra-Flow"></td><td><b>ZENTRA-FLOW</b><br>Material UX · Liquid Glass · Dynamic Island<br><br>Marca vetorial em Z, superfícies escuras, gradientes azul/violeta/magenta e interface responsiva com ícones SVG incorporados.</td></tr>
+<tr><td width="24%" align="center"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/assets/logo.svg" width="132" alt="Marca Zentra-Flow"></td><td><b>ZENTRA-FLOW</b><br>Material UX · Liquid Glass · Dynamic Island<br><br>Marca vetorial em Z, superfícies escuras, gradientes azul/violeta/magenta e interface responsiva com ícones SVG incorporados.</td></tr>
 </table>
 
 | Token | Cor |
@@ -90,7 +90,7 @@ As URLs de atualização desta beta apontam para a branch de homologação. Não
 - **Liquid Glass:** superfícies translúcidas, blur e bordas suaves.
 - **Dynamic Island:** lançador compacto com estado contextual durante operações.
 - **Motion:** transições e suporte a `prefers-reduced-motion` no painel principal.
-- **Assets:** [Logo SVG](https://github.com/Zentra-Projects/Zentra-Flow/blob/feat/violentmonkey/assets/logo.svg) · [Capa SVG](https://github.com/Zentra-Projects/Zentra-Flow/blob/feat/violentmonkey/assets/cover.svg).
+- **Assets:** [Logo SVG](https://github.com/Zentra-Projects/Zentra-Flow/blob/main/assets/logo.svg) · [Capa SVG](https://github.com/Zentra-Projects/Zentra-Flow/blob/main/assets/cover.svg).
 
 ## 05 / ARQUITETURA
 
@@ -105,10 +105,8 @@ flowchart TD
  D --> H["Menções / Stories"]
  E --> I["API interna / leitura"]
  I --> J["Armazenamento privado do Violentmonkey"]
- F --> K["Comparar listas"]
- K --> L{"Confirmação"}
- L -->|Não| M["Cancelar"]
- L -->|Sim| N["Unfollow / verificar resposta"]
+ F --> K["Comparar listas locais"]
+ K --> N["Revisão individual"]
  J --> O["Carregar lista local"]
  O --> G
  O --> H
@@ -123,11 +121,11 @@ flowchart TD
 | Design | CSS3 / SVG | Layout, ícones, blur e animações |
 | Integração | Violentmonkey | Injeção e atualização do userscript |
 | Dados | GM storage / JSON / File API | Persistência por conta e importação opcional |
-| Rede | Fetch API | Consultas e ações na própria sessão do Instagram |
+| Rede | Fetch API | Consultas de leitura na própria sessão do Instagram |
 
 ## 06 / MAPA DO REPOSITÓRIO
 
-Estrutura da branch de homologação:
+Estrutura da versão principal:
 
 ```text
 Zentra-Flow/
@@ -142,21 +140,20 @@ Zentra-Flow/
 └── README.md
 ```
 
-Os quatro scripts originais continuam acessíveis na `main` para revisão. Para o uso habitual, prefira o [userscript integrado](https://github.com/Zentra-Projects/Zentra-Flow/blob/feat/violentmonkey/instagram-toolkit.user.js).
+Os quatro scripts originais continuam acessíveis na `main` para revisão. Para o uso habitual, prefira o [userscript integrado](https://github.com/Zentra-Projects/Zentra-Flow/blob/main/instagram-toolkit.user.js).
 
 ## 07 / CONFIGURAÇÃO E DADOS
 
 | Parâmetro da edição beta | Valor |
 | :--- | :--- |
-| Limite local de unfollow | 10 por execução |
-| Intervalo entre unfollows | 5 segundos |
+| Comparação de seguidos | Somente leitura; arquivo following.json |
 | Seleção local em comentários | Até 10 |
 | Seleção local em Stories | Até 20 |
 | Arquivos aceitos nas menções | `followers.json`, `followers_1.json`, `followers_2.json` e equivalentes numerados |
 
 Os números acima são limites do código, não garantias ou limites oficiais do Instagram. A importação remove duplicatas. Stories embaralha a ordem de exibição, mas a seleção é explícita. Utilize somente menções pertinentes.
 
-O script avulso de unfollow preservado na `main` declara 300 por execução, diferentemente da edição beta. Não confunda os dois limites. A exportação oficial da Central de Contas pode ser usada em substituição à exportação por API interna.
+O script avulso legado de unfollow não integra a edição atual e não foi homologado. A exportação oficial da Central de Contas pode ser usada em substituição à exportação por API interna.
 
 ### Lista local de seguidores
 
@@ -176,22 +173,30 @@ Clique em **Exportar** para atualizar a lista local. Abra **Comentários** ou **
 | Auditoria | Registro de atividade em memória no painel |
 
 > [!WARNING]
-> As funções de exportação e unfollow dependem de endpoints internos e da sessão do Instagram. Podem falhar, omitir registros ou sofrer restrições. Não há garantia contra bloqueios de conta. A execução no contexto de página pode ser afetada por CSP ou pelo navegador. Revise o código, respeite os termos da plataforma, use somente a própria conta e não compartilhe arquivos contendo dados de seguidores.
+> A função de exportação depende de endpoints internos e da sessão do Instagram. A comparação utiliza arquivos locais. Podem falhar, omitir registros ou sofrer restrições. Não há garantia contra bloqueios de conta. A execução no contexto de página pode ser afetada por CSP ou pelo navegador. Revise o código, respeite os termos da plataforma, use somente a própria conta e não compartilhe arquivos contendo dados de seguidores.
 
 ## 09 / VALIDAÇÃO E PUBLICAÇÃO
 
 | Verificação | Estado |
 | :--- | :--- |
 | Sintaxe do userscript | Validada sem execução |
-| Logo e capa SVG | Publicadas na branch beta |
+| Logo e capa SVG | Publicadas na main |
 | Instalação real via Violentmonkey | Pendente |
 | Exportação, comparação e confirmação reais | Pendentes |
 | Seleção e cópia em navegador | Pendentes |
-| Promoção do código para main | Pendente |
+| Publicação do userscript na main | Concluída |
 
 Para desenvolvimento local: `node --check instagram-toolkit.user.js` na branch beta. A checagem sintática não substitui testes de interface ou integração.
 
 ## 10 / CHANGELOG
+
+### v0.2.5 — 02/12/2026
+
+- Userscript e assets publicados na main, com URLs canônicas de atualização.
+- Painel principal informa a quantidade e data da lista local e exibe erros de sessão ou permissões.
+- Comparação de não seguidores em modo de revisão local; nenhuma alteração de relacionamento pelo userscript.
+- Comentários e Stories mantêm seleção explícita e publicação manual.
+- Teste real no Instagram ainda pendente.
 
 ### v0.2.3 · BETA — 02/12/2026
 
@@ -234,7 +239,7 @@ Para desenvolvimento local: `node --check instagram-toolkit.user.js` na branch b
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/assets/logo.svg" width="64" alt="Zentra-Flow">
+<img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/assets/logo.svg" width="64" alt="Zentra-Flow">
 
 **ZENTRA PROJECTS**  
 *Engenharia de software · Interfaces · Ferramentas digitais*
