@@ -7,6 +7,20 @@
 
 Coleção de scripts JavaScript para gerenciamento da própria conta do Instagram.
 
+## Violentmonkey — versão experimental 0.1.0
+
+[![Instalar userscript](https://img.shields.io/badge/Violentmonkey-Instalar-5B65D8)](https://raw.githubusercontent.com/jarodofc/SCRIPTS-INSTAGRAM/feat/violentmonkey/instagram-toolkit.user.js)
+
+1. Instale o [Violentmonkey](https://violentmonkey.github.io/).
+2. Revise o [userscript](./instagram-toolkit.user.js) e abra o link de instalação acima.
+3. Confirme a instalação na extensão, abra o Instagram Web e recarregue a página.
+4. Clique em **Instagram Toolkit**, no canto inferior direito, ou abra o comando pelo menu do Violentmonkey.
+5. Selecione uma ferramenta. Nenhuma consulta, publicação ou alteração de seguidores é iniciada automaticamente.
+
+O arquivo único reúne as quatro ferramentas originais. As menções são preparadas localmente, sem envio automático; o unfollow exige confirmação e tem limite de 10 por execução nesta edição. O painel registra o andamento. Os scripts de console permanecem inalterados; o original de unfollow atualmente declara 300, em divergência com a documentação.
+
+A edição experimental é instalada pela branch `feat/violentmonkey`. As URLs de atualização apontam para `main` e só funcionarão depois que o userscript for publicado lá. O script utiliza apenas a permissão de menu do Violentmonkey, não carrega bibliotecas remotas e não envia credenciais a terceiros. As funções de exportação e unfollow continuam dependendo das APIs internas e da sessão do Instagram. A injeção no contexto de página pode ser afetada por CSP e pelo navegador. A sintaxe JavaScript foi verificada; testes reais no Instagram e no Violentmonkey estão pendentes. Respeite os limites e termos da plataforma.
+
 ## Scripts disponíveis
 
 | Script | Descrição |
@@ -82,6 +96,7 @@ flowchart TD
 ```text
 SCRIPTS-INSTAGRAM/
 ├── README.md
+├── instagram-toolkit.user.js
 ├── exportar-seguidores.js
 ├── mencionar-post.js
 ├── mencionar-story.js
