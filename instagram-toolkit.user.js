@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zentra-Flow | Social Workflow Toolkit
 // @namespace    https://github.com/Zentra-Projects/Zentra-Flow
-// @version      0.2.8
+// @version      0.2.9
 // @description  Ferramentas para gerenciar a própria conta, com execução manual.
 // @author       jarodofc
 // @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
@@ -21,12 +21,13 @@
 (() => {
     "use strict";
     if (location.origin !== "https://www.instagram.com" || window.top !== window.self) return;
+    const VERSION="0.2.9";
     const id = "si-toolkit-launcher";
-    if (document.getElementById(id)) return;
+    if (document.getElementById(id)) {console.warn("[Zentra-Flow "+VERSION+"] Outro painel já está ativo. Desative scripts duplicados e recarregue.");return;}
 
     const icons={"brand":"<path d=\"M4 5h16L4 19h16M14 5h6v6M4 13v6h6\"/>","download":"<path d=\"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4\"/>","users":"<circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"M3 20v-3a6 6 0 0 1 12 0v3m2-9h5\"/>","post":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m4 18 6-5 4 3 5-6\"/>","story":"<circle cx=\"12\" cy=\"12\" r=\"9\" stroke-dasharray=\"4 3\"/><path d=\"m10 8 6 4-6 4z\"/>","close":"<path d=\"m6 6 12 12M6 18 18 6\"/>"};
     function glyph(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");for(const [k,v] of Object.entries({viewBox:"0 0 24 24",width:"24",height:"24",fill:"none",stroke:"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))svg.setAttribute(k,v);const parsed=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+icons[name]+'</svg>',"image/svg+xml");for(const node of parsed.documentElement.children)svg.append(document.importNode(node,true));return svg;}
-    const host=document.createElement("div");host.id=id;host.style.cssText="position:fixed;right:18px;bottom:24px;z-index:2147483646;";
+    const host=document.createElement("div");host.id=id;host.dataset.zfVersion=VERSION;host.style.cssText="position:fixed;right:18px;bottom:24px;z-index:2147483646;";
     const root=host.attachShadow({mode:"open"});
     const css=document.createElement("style");
     css.textContent=`
@@ -50,15 +51,16 @@
     const sessionInfo=make("div","Controle local · Ações manuais",panel);sessionInfo.className="session";
     make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
     const status=make("pre","Pronto.",panel);status.setAttribute("role","log");status.setAttribute("aria-live","polite");
-    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.8",footer);
+    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v"+VERSION,footer);
     const toggle=make("button","",root);toggle.id="toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
-    toggle.append(glyph("brand"));const island=make("span","Zentra-Flow",toggle);island.className="island-label";make("span","",toggle).className="dot";
+    toggle.append(glyph("brand"));const island=make("span","Zentra-Flow · "+VERSION,toggle);island.className="island-label";make("span","",toggle).className="dot";
     function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open){try{sessionInfo.textContent=cacheDescription(loadFollowers());}catch(e){sessionInfo.textContent=e.message;}}}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
     let busy=false;const buttons=[];let logs=[];
     function log(...args){logs.push(args.map(v=>String(v)).join(" "));logs=logs.slice(-30);status.textContent=logs.join("\n");status.scrollTop=status.scrollHeight;}
     const logger={log,info:log,error:log,clear:()=>{logs=[];status.textContent="";},table:rows=>log(rows.slice(0,100).map(row=>"@"+row.usuario).join("\n")+(rows.length>100?"\n… "+(rows.length-100)+" perfis adicionais":""))};
-    async function run(task,label){if(busy)return;busy=true;show(true);toggle.dataset.busy="true";island.textContent=label;buttons.forEach(b=>b.disabled=true);logger.clear();log("Iniciando...");try{await task();}catch(error){log("Operação interrompida:",error.message);}finally{busy=false;toggle.dataset.busy="false";island.textContent="Zentra-Flow";buttons.forEach(b=>b.disabled=false);}}
+    async function run(task,label){if(busy)return;busy=true;show(true);toggle.dataset.busy="true";island.textContent=label;buttons.forEach(b=>b.disabled=true);logger.clear();log("Iniciando...");try{await task();}catch(error){log("Operação interrompida:",error.message);}finally{busy=false;toggle.dataset.busy="false";island.textContent="Zentra-Flow · "+VERSION;buttons.forEach(b=>b.disabled=false);try{sessionInfo.textContent=cacheDescription(loadFollowers());}catch(e){sessionInfo.textContent=e.message;}}}
     function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=()=>{try{action();}catch(e){show(true);log("Operação interrompida:",e.message);}};}
+    add("brand","Administração","Diagnóstico, dados e módulos",()=>{show(false);openAdmin();});
     add("download","Exportar","Salvar seguidores localmente",()=>run(exportFollowers,"Exportando…"));
     add("close","Limpar dados","Apagar lista local desta conta",()=>run(clearFollowers,"Limpando…"));
     add("users","Não seguidores","Comparar listas localmente",()=>{show(false);unfollowNonFollowers();});
@@ -66,7 +68,7 @@
     add("post","Comentários","Preparar e inserir rascunhos",()=>{show(false);openMentions(false);});
     add("story","Stories","Selecionar menções",()=>{show(false);openMentions(true);});
     host.addEventListener("keydown",e=>{if(e.key==="Escape"){show(false);toggle.focus();}});document.body.append(host);
-    if(typeof GM_registerMenuCommand==="function")GM_registerMenuCommand("Abrir Zentra-Flow",()=>show(true));
+    if(typeof GM_registerMenuCommand==="function"){GM_registerMenuCommand("Abrir Zentra-Flow "+VERSION,()=>show(true));GM_registerMenuCommand("Administração Zentra-Flow",()=>openAdmin());}
 
 
     // Per-account, extension-managed storage. No session credentials are persisted.
@@ -108,6 +110,55 @@
         document.getElementById("si-mention-picker")?.remove();
         document.getElementById("zf-review-panel")?.remove();
         log("Lista local apagada.");
+    }
+
+
+    function inspectInstallation(){
+        let account=false, cache=null, issue="";
+        try{followerAccount();account=true;cache=loadFollowers();}catch(e){issue=e.message;}
+        const manager=typeof GM_info==="object"?GM_info:null;
+        return {version:VERSION, metadataVersion:manager?.script?.version||"Indisponível", manager:manager?.scriptHandler||"Gerenciador de userscripts",
+            storage:typeof GM_getValue==="function"&&typeof GM_setValue==="function"&&typeof GM_deleteValue==="function",
+            account, savedCount:cache?.names.length??null, savedAt:cache?.savedAt??null, busy,
+            panels:document.querySelectorAll("#si-toolkit-launcher").length, issue};
+    }
+    function openAdmin(){
+        document.getElementById("zf-admin")?.remove();
+        const admin=document.createElement("div");admin.id="zf-admin";admin.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647";
+        const shadow=admin.attachShadow({mode:"open"}),style=document.createElement("style");
+        style.textContent="*{box-sizing:border-box}section{width:min(430px,calc(100vw - 36px));max-height:75vh;overflow:auto;background:#161b26f5;backdrop-filter:blur(24px);color:#f5f3ff;border:1px solid #a5b4fc55;border-radius:24px;padding:18px;font:14px system-ui}h2{font-size:19px;margin:0}h3{font-size:13px;color:#c5baff;text-transform:uppercase;letter-spacing:.08em}header,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}button,a{font:inherit;color:white;background:#292f49;border:1px solid #a5b4fc55;border-radius:12px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.45}a{display:inline-block;text-decoration:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0d14;padding:12px;border-radius:12px;font:12px system-ui}p{line-height:1.5;color:#c5cbe0}button:focus-visible,a:focus-visible{outline:2px solid #a5b4fc}";
+        shadow.append(style);
+        const view=document.createElement("section");view.setAttribute("aria-label","Administração Zentra-Flow");shadow.append(view);
+        const make=(tag,value,parent=view)=>{const e=document.createElement(tag);e.textContent=value;parent.append(e);return e;};
+        const header=make("header","");make("h2","Administração · "+VERSION,header);
+        make("button","Fechar",header).onclick=()=>admin.remove();
+        make("h3","Diagnóstico da instalação");
+        const report=make("pre","");report.setAttribute("role","status");
+        const message=make("p","");message.setAttribute("role","status");
+        function refresh(){
+            const d=inspectInstallation();
+            report.textContent=["Versão em execução: "+d.version,"Versão dos metadados: "+d.metadataVersion,"Gerenciador: "+d.manager,"Armazenamento: "+(d.storage?"Disponível":"Indisponível"),"Sessão da conta: "+(d.account?"Encontrada":"Não encontrada"),"Seguidores salvos: "+(d.savedCount??"Sem lista"),"Última gravação: "+(d.savedAt?new Date(d.savedAt).toLocaleString("pt-BR"):"—"),"Painéis ativos nesta página: "+d.panels,"Operação: "+(d.busy?"Em andamento":"Livre"),d.issue?"Aviso: "+d.issue:""].filter(Boolean).join("\n");
+            return d;
+        }
+        const actions=make("div","");actions.className="actions";
+        make("button","Atualizar diagnóstico",actions).onclick=refresh;
+        make("button","Copiar diagnóstico",actions).onclick=async()=>{refresh();try{await navigator.clipboard.writeText(report.textContent);message.textContent="Diagnóstico copiado, sem nomes de seguidores ou tokens.";}catch{message.textContent="Não foi possível copiar; selecione o relatório manualmente.";}};
+        const update=make("a","Instalação oficial",actions);update.href="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/instagram-toolkit.user.js";update.target="_blank";update.rel="noopener noreferrer";
+        make("p","O número de painéis não informa quantos scripts estão instalados. Confira duplicatas no gerenciador. Não exclua o script antigo antes de verificar os dados locais.");
+        make("h3","Dados locais");
+        const dataActions=make("div","");dataActions.className="actions";
+        const refreshData=make("button","Atualizar seguidores",dataActions);
+        refreshData.onclick=async()=>{if(busy){message.textContent="Já existe uma operação em andamento.";return;}refreshData.disabled=true;try{await run(exportFollowers,"Exportando…");refresh();activity.textContent=logs.join("\n")||"Nenhuma atividade.";message.textContent="Confira o resultado no log de atividade.";}finally{refreshData.disabled=false;}};
+        make("button","Limpar dados da conta",dataActions).onclick=()=>{if(busy){message.textContent="Aguarde a operação atual.";return;}try{clearFollowers();refresh();message.textContent="Confira a situação no diagnóstico.";}catch(e){message.textContent=e.message;}};
+        make("h3","Ferramentas");
+        const modules=make("div","");modules.className="actions";
+        for(const [label,action] of [["Comentários",()=>openMentions(false)],["Stories",()=>openMentions(true)],["Não seguidores",unfollowNonFollowers],["Follow · Revisão",openVisibleProfiles]]){
+            make("button",label,modules).onclick=()=>{if(busy){message.textContent="Operação em andamento.";return;}try{action();admin.remove();}catch(e){message.textContent=e.message;}};
+        }
+        make("h3","Atividade");
+        const activity=make("pre",logs.join("\n")||"Nenhuma atividade nesta sessão.");
+        make("button","Limpar log").onclick=()=>{logger.clear();activity.textContent="Log local limpo.";};
+        document.body.append(admin);refresh();
     }
 
     function exportFollowers({fromComments=false}={}) {
