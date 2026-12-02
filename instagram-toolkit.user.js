@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zentra-Flow | Social Workflow Toolkit
 // @namespace    https://github.com/Zentra-Projects/Zentra-Flow
-// @version      0.2.2
+// @version      0.2.3
 // @description  Ferramentas para gerenciar a própria conta, com execução manual.
 // @author       jarodofc
 // @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
@@ -11,6 +11,9 @@
 // @noframes
 // @inject-into  page
 // @grant        GM_registerMenuCommand
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_deleteValue
 // @updateURL    https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js
 // @downloadURL  https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js
 // ==/UserScript==
@@ -47,7 +50,7 @@
     make("div","Controle local · Ações manuais",panel).className="session";
     make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
     const status=make("pre","Pronto.",panel);status.setAttribute("role","log");status.setAttribute("aria-live","polite");
-    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.2 · BETA",footer);
+    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.3 · BETA",footer);
     const toggle=make("button","",root);toggle.id="toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
     toggle.append(glyph("brand"));const island=make("span","Zentra-Flow",toggle);island.className="island-label";make("span","",toggle).className="dot";
     function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
@@ -56,12 +59,52 @@
     const logger={log,info:log,error:log,clear:()=>{logs=[];status.textContent="";},table:rows=>log(rows.slice(0,100).map(row=>"@"+row.usuario).join("\n")+(rows.length>100?"\n… "+(rows.length-100)+" perfis adicionais":""))};
     async function run(task,label){if(busy)return;busy=true;show(true);toggle.dataset.busy="true";island.textContent=label;buttons.forEach(b=>b.disabled=true);logger.clear();log("Iniciando...");try{await task();}catch(error){log("Operação interrompida:",error.message);}finally{busy=false;toggle.dataset.busy="false";island.textContent="Zentra-Flow";buttons.forEach(b=>b.disabled=false);}}
     function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=action;}
-    add("download","Exportar","Seguidores em JSON",()=>run(exportFollowers,"Exportando…"));
+    add("download","Exportar","Salvar seguidores localmente",()=>run(exportFollowers,"Exportando…"));
+    add("close","Limpar dados","Apagar lista local desta conta",()=>run(clearFollowers,"Limpando…"));
     add("users","Não seguidores","Verificar e revisar",()=>run(unfollowNonFollowers,"Verificando…"));
     add("post","Comentários","Preparar menções",()=>{show(false);openMentions(false);});
     add("story","Stories","Selecionar menções",()=>{show(false);openMentions(true);});
     host.addEventListener("keydown",e=>{if(e.key==="Escape"){show(false);toggle.focus();}});document.body.append(host);
     if(typeof GM_registerMenuCommand==="function")GM_registerMenuCommand("Abrir Zentra-Flow",()=>show(true));
+
+
+    // Per-account, extension-managed storage. No session credentials are persisted.
+    function followerAccount(){
+        const id=document.cookie.split(";").map(c=>c.trim()).find(c=>c.startsWith("ds_user_id="))?.slice(11);
+        if(!/^\d+$/.test(id||""))throw Error("Entre na sua conta do Instagram.");
+        return id;
+    }
+    function followerKey(account){return "zentra-flow:followers:v1:"+account;}
+    function normalizeFollowers(names){
+        if(!Array.isArray(names)||names.some(n=>typeof n!=="string"||!/^[a-z0-9._]{1,30}$/.test(n)))throw Error("Lista de seguidores inválida.");
+        return [...new Set(names)].sort();
+    }
+    function loadFollowers(account=followerAccount()){
+        if(followerAccount()!==account)throw Error("A conta foi alterada. Reabra o painel.");
+        const data=GM_getValue(followerKey(account),null);
+        if(data===null)return null;
+        if(data.version!==1||!Number.isFinite(data.savedAt))throw Error("Cache inválido. Atualize a lista.");
+        return {names:normalizeFollowers(data.names),savedAt:data.savedAt};
+    }
+    function saveFollowers(names,account=followerAccount()){
+        if(followerAccount()!==account)throw Error("A conta foi alterada durante a operação.");
+        const data={version:1,savedAt:Date.now(),names:normalizeFollowers(names)};
+        GM_setValue(followerKey(account),data);
+        const check=loadFollowers(account);
+        if(!check||check.savedAt!==data.savedAt||check.names.length!==data.names.length||check.names.some((n,i)=>n!==data.names[i]))throw Error("Não foi possível verificar a gravação local.");
+        return check;
+    }
+    function cacheDescription(data){
+        return data?data.names.length+" seguidores salvos · "+new Date(data.savedAt).toLocaleString("pt-BR"):"Nenhuma lista local. Use Exportar no painel principal.";
+    }
+    function clearFollowers(){
+        const account=followerAccount();
+        if(!confirm("Apagar a lista local de seguidores desta conta?"))return;
+        GM_deleteValue(followerKey(account));
+        if(loadFollowers(account)!==null)throw Error("Não foi possível apagar a lista local.");
+        document.getElementById("si-mention-picker")?.remove();
+        log("Lista local apagada.");
+    }
 
     function exportFollowers() {
         const console = logger;
@@ -78,7 +121,7 @@ return (async () => {
     const csrf = cookie("csrftoken");
     if (!/^\d+$/.test(id || "") || !csrf)
         return console.error("SESSÃO NÃO ENCONTRADA.");
-    if (!confirm("Exportar os seguidores da sua conta para followers_1.json?")) return;
+    if (!confirm("Atualizar a lista local de seguidores da sua conta no Violentmonkey?")) return;
 
     const seguidores = new Set();
     const cursores = new Set();
@@ -132,24 +175,11 @@ return (async () => {
         } while (cursor);
         if (cookie("ds_user_id") !== id) throw new Error("A CONTA FOI ALTERADA DURANTE A EXPORTAÇÃO.");
 
-        // Mesmo formato estrutural aceito pelos scripts de menções.
-        const rows = [...seguidores].sort().map(value => ({
-            title: "",
-            media_list_data: [],
-            string_list_data: [{href: "https://www.instagram.com/" + value + "/", value}]
-        }));
-        const blob = new Blob([JSON.stringify(rows, null, 2)], {type: "application/json"});
-        const href = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = href;
-        link.download = "followers_1.json";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(href), 1000);
-        console.info("EXPORTAÇÃO CONCLUÍDA: " + rows.length + " seguidores. Confira a quantidade com seu perfil.");
+        const stored=saveFollowers([...seguidores],id);
+        document.getElementById("si-mention-picker")?.remove();
+        console.info("LISTA SALVA LOCALMENTE: "+cacheDescription(stored)+". Confira a quantidade com seu perfil.");
     } catch (error) {
-        console.error("EXPORTAÇÃO INTERROMPIDA. Nenhum arquivo parcial será gerado.", error.message);
+        console.error("EXPORTAÇÃO INTERROMPIDA. Verifique o estado da lista local.", error.message);
     }
 })();
 
@@ -314,8 +344,9 @@ return (async () => {
     function openCommentDrafts(){
 "use strict";
 const id="si-mention-picker", existing=document.getElementById(id);
-if(existing){if(existing.dataset.mode==="comments"){existing.shadowRoot?.querySelector("[data-reopen]")?.click();return;}existing.remove();}
-const host=document.createElement("div");host.id=id;host.dataset.mode="comments";host.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647;max-width:calc(100vw - 36px)";
+const account=followerAccount();
+if(existing){if(existing.dataset.mode==="comments"&&existing.dataset.account===account){existing.shadowRoot?.querySelector("[data-reopen]")?.click();return;}existing.remove();}
+const host=document.createElement("div");host.id=id;host.dataset.mode="comments";host.dataset.account=account;host.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647;max-width:calc(100vw - 36px)";
 const shadow=host.attachShadow({mode:"open"}),style=document.createElement("style");
 style.textContent="*{box-sizing:border-box}section{width:min(420px,calc(100vw - 36px));max-height:72vh;overflow:auto;background:#161b26f5;backdrop-filter:blur(24px);color:#f5f3ff;font:14px system-ui;padding:18px;border:1px solid #a5b4fc55;border-radius:24px;box-shadow:0 16px 48px #0008}header,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}h2{font-size:18px;margin:0}p{color:#c5cbe0;line-height:1.4}button,input,textarea{font:inherit}button{color:white;background:#292f49;border:1px solid #a5b4fc55;border-radius:12px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}.primary{background:#633bc0}input[type=search],textarea{width:100%;padding:10px;border-radius:12px;border:1px solid #a5b4fc55;background:#202539;color:white}input[type=file]{max-width:100%;margin:8px 0}.list{max-height:24vh;overflow:auto;margin:10px 0;border:1px solid #a5b4fc33;border-radius:12px}label{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #a5b4fc22}input[type=checkbox],progress{accent-color:#a5b4fc}progress{width:100%}textarea{min-height:80px;resize:vertical}.actions{margin:8px 0}[hidden]{display:none!important}";
 shadow.append(style);
@@ -326,9 +357,10 @@ const min=make("button","Recolher",header),close=make("button","Fechar",header);
 const reopen=make("button","Zentra-Flow · Rascunhos",shadow);reopen.dataset.reopen="true";reopen.hidden=true;
 min.onclick=()=>{panel.hidden=true;reopen.hidden=false;};
 reopen.onclick=()=>{panel.hidden=false;reopen.hidden=true;};
-make("p","Importe o JSON. Selecione somente perfis pertinentes ao conteúdo; ninguém é selecionado automaticamente.",panel);
+make("p","Use a lista local ou importe um JSON opcional. Selecione somente perfis pertinentes; ninguém é selecionado automaticamente.",panel);
 const input=make("input","",panel);input.type="file";input.accept=".json,application/json";input.multiple=true;
-const status=make("p","Selecione followers_*.json.",panel);status.setAttribute("role","status");
+const cached=make("button","Carregar lista local",panel);
+const status=make("p","Carregando lista local…",panel);status.setAttribute("role","status");
 const selection=make("div","",panel);selection.hidden=true;
 const search=make("input","",selection);search.type="search";search.placeholder="Pesquisar perfil";search.setAttribute("aria-label","Pesquisar perfis");
 const tally=make("p","",selection),list=make("div","",selection);list.className="list";
@@ -343,6 +375,7 @@ const done=make("button","Já publiquei",actions),back=make("button","Voltar à 
 make("p","Cole e publique você mesmo. Depois, clique em Já publiquei para carregar o próximo rascunho. Nenhum comentário é enviado pelo script.",drafts);
 let names=[],queue=[],index=0,version=0,page=0;const chosen=new Set(),registered=new Set();
 const cap=20,perComment=10,pageSize=50;
+function assertAccount(){if(followerAccount()!==account){host.remove();throw Error("A conta foi alterada. Reabra o painel.");}}
 function remaining(){return names.filter(n=>!registered.has(n)&&n.includes(search.value.trim().toLowerCase().replace(/^@/,"")));}
 function render(){
 const matches=remaining(),pages=Math.max(1,Math.ceil(matches.length/pageSize));page=Math.min(page,pages-1);
@@ -357,13 +390,16 @@ const current=queue[index];label.textContent=current?"Rascunho "+(index+1)+" de 
 output.value=current?current.map(n=>"@"+n).join(" "):"";copy.disabled=done.disabled=!current;
 status.textContent=current?"Revise o rascunho e publique manualmente.":"Seleção concluída. O registro é local, não uma confirmação do Instagram.";
 }
-start.onclick=()=>{const arr=[...chosen].filter(n=>!registered.has(n));if(!arr.length)return;queue=[];for(let i=0;i<arr.length;i+=perComment)queue.push(arr.slice(i,i+perComment));index=0;selection.hidden=true;drafts.hidden=false;input.disabled=true;showDraft();};
-copy.onclick=async()=>{if(!queue[index])return;try{await navigator.clipboard.writeText(output.value);status.textContent="Copiado. Cole no comentário do Instagram.";}catch{output.focus();output.select();status.textContent="Pressione Ctrl+C para copiar."; }};
-done.onclick=()=>{if(!queue[index]||!confirm("Confirma que publicou manualmente este rascunho com todas as menções?"))return;for(const n of queue[index]){registered.add(n);chosen.delete(n);}index++;showDraft();};
-back.onclick=()=>{if(index<queue.length&&!confirm("Descartar os rascunhos ainda não publicados?"))return;queue=[];index=0;drafts.hidden=true;selection.hidden=false;input.disabled=false;page=0;render();};
+start.onclick=()=>{assertAccount();const arr=[...chosen].filter(n=>!registered.has(n));if(!arr.length)return;queue=[];for(let i=0;i<arr.length;i+=perComment)queue.push(arr.slice(i,i+perComment));index=0;selection.hidden=true;drafts.hidden=false;input.disabled=cached.disabled=true;showDraft();};
+copy.onclick=async()=>{assertAccount();if(!queue[index])return;try{await navigator.clipboard.writeText(output.value);status.textContent="Copiado. Cole no comentário do Instagram.";}catch{output.focus();output.select();status.textContent="Pressione Ctrl+C para copiar."; }};
+done.onclick=()=>{assertAccount();if(!queue[index]||!confirm("Confirma que publicou manualmente este rascunho com todas as menções?"))return;for(const n of queue[index]){registered.add(n);chosen.delete(n);}index++;showDraft();};
+back.onclick=()=>{if(index<queue.length&&!confirm("Descartar os rascunhos ainda não publicados?"))return;queue=[];index=0;drafts.hidden=true;selection.hidden=false;input.disabled=cached.disabled=false;page=0;render();};
 close.onclick=()=>{if((chosen.size||registered.size)&&!confirm("Fechar e descartar a seleção e o progresso local?"))return;host.remove();};
-input.onchange=async()=>{const token=++version,files=[...input.files];selection.hidden=true;drafts.hidden=true;status.textContent="Lendo arquivos...";try{const found=new Set();for(const file of files){if(!/^followers(?:_\d+)?\.json$/i.test(file.name))throw Error("Selecione arquivos followers_*.json.");const data=JSON.parse(await file.text());const rows=Array.isArray(data)?data:data?.relationships_followers;if(!Array.isArray(rows))throw Error("Estrutura JSON inválida.");for(const row of rows){const items=row?.string_list_data;if(!Array.isArray(items))continue;for(const item of items){const n=String(item?.value||"").trim().toLowerCase();if(/^[a-z0-9._]{1,30}$/.test(n))found.add(n);}}}if(!found.size)throw Error("Nenhum perfil válido.");if(token!==version)return;names=[...found].sort();chosen.clear();registered.clear();queue=[];index=0;page=0;search.value="";selection.hidden=false;render();status.textContent="Importado. Selecione perfis pertinentes.";}catch(e){if(token!==version)return;status.textContent=e.message;input.value="";}};
-document.body.append(host);
+input.onchange=async()=>{const token=++version,files=[...input.files];selection.hidden=true;drafts.hidden=true;status.textContent="Lendo arquivos...";try{const found=new Set();for(const file of files){if(!/^followers(?:_\d+)?\.json$/i.test(file.name))throw Error("Selecione arquivos followers_*.json.");const data=JSON.parse(await file.text());const rows=Array.isArray(data)?data:data?.relationships_followers;if(!Array.isArray(rows))throw Error("Estrutura JSON inválida.");for(const row of rows){const items=row?.string_list_data;if(!Array.isArray(items))continue;for(const item of items){const n=String(item?.value||"").trim().toLowerCase();if(/^[a-z0-9._]{1,30}$/.test(n))found.add(n);}}}if(!found.size)throw Error("Nenhum perfil válido.");if(token!==version)return;const data=saveFollowers([...found],account);applyLocal(data);}catch(e){if(token!==version)return;status.textContent=e.message;input.value="";}};
+function applyLocal(data){assertAccount();names=data.names;chosen.clear();registered.clear();queue=[];index=0;page=0;search.value="";drafts.hidden=true;selection.hidden=false;render();status.textContent=cacheDescription(data)+". Selecione perfis pertinentes.";}
+function readLocal(){try{if((chosen.size||registered.size)&&!confirm("Recarregar a lista e reiniciar o progresso local?"))return;const data=loadFollowers(account);if(!data){status.textContent=cacheDescription(null);return;}applyLocal(data);}catch(e){status.textContent=e.message;}}
+cached.onclick=readLocal;
+document.body.append(host);readLocal();
 }
     function openMentions(story) {
     if(!story){openCommentDrafts();return;}
@@ -371,6 +407,7 @@ document.body.append(host);
     "use strict";
     
     const limite = story ? 20 : 10;
+    const account=followerAccount();
     const id = "si-mention-picker";
     document.getElementById(id)?.remove();
     const root = document.createElement("div");
@@ -392,10 +429,11 @@ document.body.append(host);
     const header = make("header","",panel);
     make("h2",story ? "Zentra-Flow · Stories" : "Zentra-Flow · Comentários",header);
     make("button","Fechar",header).onclick = () => root.remove();
-    make("p","Importe followers_*.json. Selecione apenas menções pertinentes e revise antes de copiar.",panel);
+    make("p","Use a lista local ou importe followers_*.json. Selecione apenas menções pertinentes e revise antes de copiar.",panel);
     const input = make("input","",panel);
     input.type = "file"; input.accept = ".json,application/json"; input.multiple = true;
-    const status = make("p","Selecione o arquivo JSON.",panel);
+    const cached = make("button","Carregar lista local",panel);
+    const status = make("p","Carregando lista local…",panel);
     status.setAttribute("role","status");
     const work = make("div","",panel); work.hidden = true;
     const search = make("input","",work); search.type = "search"; search.placeholder = "Pesquisar @usuário"; search.setAttribute("aria-label","Pesquisar");
@@ -426,7 +464,7 @@ document.body.append(host);
     }
     function selectGroup() {
         selected.clear();
-        if (story) for (const name of nomes.slice(page * limite, (page + 1) * limite)) selected.add(name);
+        // Explicit selection only.
         search.value = "";
         render();
     }
@@ -464,12 +502,12 @@ document.body.append(host);
     }
     function changePage(delta) {
         page = Math.max(0,Math.min(pages()-1,page+delta));
-        selectGroup(); status.textContent = story ? "Grupo sorteado. Revise antes de copiar." : "Selecione somente perfis pertinentes ao comentário."
+        selectGroup(); status.textContent = story ? "Grupo sorteado. Selecione os perfis pertinentes." : "Selecione somente perfis pertinentes ao comentário."
     }
     prev.onclick = () => changePage(-1); next.onclick = () => changePage(1);
     random.onclick = () => {
         shuffle(); page = 0; selectGroup();
-        status.textContent = "Novo sorteio. Revise antes de copiar.";
+        status.textContent = "Novo sorteio. Selecione os perfis pertinentes.";
     };
     search.oninput = render;
     clear.onclick = () => {selected.clear();sync();};
@@ -481,6 +519,7 @@ document.body.append(host);
         status.textContent="Registro manual atualizado: "+published.size+" menções. Não representa confirmação do Instagram.";
     };
     copy.onclick = async () => {
+        if(followerAccount()!==account){root.remove();return;}
         if(!selected.size) return;
         try {
             await navigator.clipboard.writeText(output.value);
@@ -507,16 +546,16 @@ document.body.append(host);
             }
             if(!set.size) throw new Error("Nenhum seguidor válido encontrado.");
             if(current !== version) return;
-            nomes = [...set]; published.clear(); if(story) shuffle(); else nomes.sort(); page = 0;
-            work.hidden = false;
-            selectGroup();
-            status.textContent = story ? "Grupo sorteado automaticamente. Revise antes de copiar." : "Lista importada. Escolha perfis pertinentes e prepare seu comentário.";
+            applyLocal(saveFollowers([...set],account));
         } catch(error) {
             if(current !== version) return;
             status.className = "error"; status.textContent = error.message; input.value = "";
         }
     };
-    document.body.append(root);
+    function applyLocal(data){nomes=[...data.names];published.clear();shuffle();page=0;work.hidden=false;selectGroup();status.textContent=cacheDescription(data)+". Escolha os perfis pertinentes.";}
+    function readLocal(){try{const data=loadFollowers(account);if(!data){status.textContent=cacheDescription(null);return;}applyLocal(data);}catch(e){status.textContent=e.message;}}
+    cached.onclick=readLocal;
+    document.body.append(root);readLocal();
 })();
 
     }
