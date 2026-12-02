@@ -1,89 +1,225 @@
-# SCRIPTS-INSTAGRAM
+<div align="center">
 
-![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?logo=javascript&logoColor=black)
-![Plataforma](https://img.shields.io/badge/Instagram-Web-E4405F?logo=instagram&logoColor=white)
-![Dependências](https://img.shields.io/badge/Dependências-0-2ea44f)
-![Status](https://img.shields.io/badge/Teste%20real-Pendente-yellow)
+<a href="https://github.com/Zentra-Projects/Zentra-Flow"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/assets/cover.svg" alt="Zentra-Flow — Social Workflow Toolkit" width="100%"></a>
 
-Coleção de scripts JavaScript para gerenciamento da própria conta do Instagram.
+# ZENTRA-FLOW
 
-## Scripts disponíveis
+**SOCIAL WORKFLOW TOOLKIT**
 
-| Script | Descrição |
-| --- | --- |
-| [unfollow-nao-seguidores.js](./unfollow-nao-seguidores.js) | Identifica contas que você segue e que não seguem você de volta; permite deixar de segui-las após confirmação. |
-| [mencionar-post.js](./mencionar-post.js) | Prepara menções selecionadas para legendas. |
-| [mencionar-story.js](./mencionar-story.js) | Prepara menções selecionadas para Stories. |
-| [exportar-seguidores.js](./exportar-seguidores.js) | Gera o arquivo followers_1.json da própria conta, sem modificar seguidores. |
+*Controle sua conta. Organize seu fluxo. Trabalhe com simplicidade.*
 
-## Como utilizar (unfollow)
+[![Zentra Projects](https://img.shields.io/badge/ZENTRA-PROJECTS-312E81?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Zentra-Projects)
+[![Versão](https://img.shields.io/badge/VERSÃO-0.2.0%20BETA-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
+[![Instalação](https://img.shields.io/badge/INSTALAR-VIOLENTMONKEY-3B82F6?style=for-the-badge&logo=javascript&logoColor=white)](https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js)
 
-1. Abra o [Instagram](https://www.instagram.com/) no navegador e entre na sua própria conta.
-2. Leia o [código-fonte](./unfollow-nao-seguidores.js) antes de executar.
-3. Abra as ferramentas do desenvolvedor (F12), na aba Console.
-4. Cole o código revisado e execute.
-5. Confira a lista e confirme apenas se concordar com os perfis selecionados.
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![HTML5](https://img.shields.io/badge/HTML5-DOM-E34F26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/docs/Web/API/Document_Object_Model)
+[![CSS3](https://img.shields.io/badge/CSS3-UI-1572B6?style=flat-square&logo=css3&logoColor=white)](https://developer.mozilla.org/docs/Web/CSS)
+[![SVG](https://img.shields.io/badge/SVG-Vetorial-FFB13B?style=flat-square&logo=svg&logoColor=black)](https://developer.mozilla.org/docs/Web/SVG)
+[![Instagram](https://img.shields.io/badge/Instagram-Web-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/)
+[![Dependências](https://img.shields.io/badge/Dependências-0-22C55E?style=flat-square)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
+[![Homologação](https://img.shields.io/badge/Teste%20real-Pendente-F59E0B?style=flat-square)](https://github.com/Zentra-Projects/Zentra-Flow/pull/1)
 
-## Exportar seguidores em JSON
+[Visão geral](#01--visão-geral) · [Módulos](#02--módulos) · [Instalação](#03--instalação) · [Arquitetura](#05--arquitetura) · [Segurança](#08--segurança-e-privacidade) · [Changelog](#10--changelog)
 
-- Entre na sua própria conta em https://www.instagram.com/.
-- Revise e execute [exportar-seguidores.js](./exportar-seguidores.js) no console do navegador.
-- Confirme a exportação. O navegador gera `followers_1.json` quando a paginação termina sem erros detectados.
-- Confira a quantidade com o perfil e selecione o arquivo nos scripts de menções.
+</div>
 
-A exportação usa a API interna do Instagram exclusivamente para leitura, interrompe em caso de erro e não salva resultados parciais quando detecta uma falha. O arquivo contém nomes de usuário e links dos perfis, sem credenciais ou timestamps inventados. Não foi testado em uma sessão real; a API pode mudar, omitir registros ou impor restrições. A exportação oficial pela Central de Contas continua sendo uma alternativa.
+---
 
-## Menções em posts e Stories
+## 01 / VISÃO GERAL
 
-1. Gere `followers_1.json` com o script de exportação acima ou exporte os dados de seguidores e seguidos em JSON pela Central de Contas.
-2. Caso use a exportação oficial, extraia o ZIP e localize os arquivos `followers_1.json`, `followers_2.json` (se houver), ou `followers.json`.
-3. Abra o Instagram e execute o script correspondente no console, após revisar o código.
-4. Importe os arquivos de seguidores no painel visual. Os dois scripts embaralham os perfis e preselecionam automaticamente o grupo atual. Revise as caixas de seleção, use a busca dentro do grupo e copie somente as menções pertinentes. Avance ou volte entre os grupos; o botão Sortear novamente reinicia a distribuição aleatória.
-5. Confirme e copie o texto. Para posts, cole na legenda. Para Stories, adicione cada @ no editor e selecione a conta sugerida para ativar a menção.
+**Zentra-Flow** é o toolkit independente da Zentra Projects para organização da própria conta no Instagram Web. A edição userscript integra quatro ferramentas em um painel flutuante, sem exigir a abertura do console a cada utilização.
 
-Os scripts de menções não fazem requisições de rede, não publicam automaticamente e não garantem notificações; as preferências de privacidade das contas continuam válidas. Os arquivos são processados localmente. O limite local de seleção é de 10 para posts e 20 para Stories. O sorteio altera a ordem de exibição e preseleciona o grupo atual; não publica, não ativa menções automaticamente e não garante notificações. Os grupos não têm duplicatas dentro de cada sorteio; ao sortear novamente, perfis podem reaparecer. Utilize para menções pertinentes, sem spam. A exportação representa o momento em que foi gerada.
+> [!IMPORTANT]
+> A versão **0.2.0 BETA** está disponível na branch de homologação `feat/violentmonkey`. O código original permanece na `main`; esta documentação é o ponto de entrada para ambas as versões. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
 
-Referência: [Instagram — menções em Stories](https://en-gb.facebook.com/business/news/instagram/boomerang-mentions-in-stories).
+## 02 / MÓDULOS
 
-## Configuração (unfollow)
+| Módulo | Função | Controle |
+| :--- | :--- | :--- |
+| ![JSON](https://img.shields.io/badge/01-EXPORTAR-3B82F6?style=flat-square) | Exportação de seguidores em `followers_1.json` | Leitura após confirmação |
+| ![Perfis](https://img.shields.io/badge/02-NÃO%20SEGUIDORES-8B5CF6?style=flat-square) | Comparação de seguidores e seguidos; revisão e unfollow | Confirmação explícita; até 10 no userscript |
+| ![Posts](https://img.shields.io/badge/03-POSTS-EC4899?style=flat-square) | Preparação de menções para legendas | Seleção e cópia manual |
+| ![Stories](https://img.shields.io/badge/04-STORIES-6366F1?style=flat-square) | Preparação de menções para Stories | Seleção e cópia manual |
 
-| Variável | Padrão |
-| --- | --- |
-| `LIMITE` | 10 perfis por execução |
-| `INTERVALO` | 5000 ms entre ações |
+O painel registra o andamento de exportação e verificação. Nenhuma ação de conta é iniciada ao carregar a página. As ferramentas de menções processam arquivos locais, sem publicar nem enviar notificações automaticamente.
 
-## Funcionamento
+## 03 / INSTALAÇÃO
+
+<div align="center">
+
+<a href="https://violentmonkey.github.io/"><img src="https://img.shields.io/badge/01-OBTER%20VIOLENTMONKEY-161B26?style=for-the-badge&logo=javascript&logoColor=F7DF1E" alt="Obter Violentmonkey"></a>
+<a href="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js"><img src="https://img.shields.io/badge/02-INSTALAR%20ZENTRA--FLOW-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="Instalar Zentra-Flow"></a>
+
+</div>
+
+1. Instale o Violentmonkey em um navegador compatível.
+2. Revise o [código-fonte da edição beta](https://github.com/Zentra-Projects/Zentra-Flow/blob/feat/violentmonkey/instagram-toolkit.user.js) e abra o link de instalação.
+3. Confirme no gerenciador de userscripts. Se tiver uma versão anterior, desative-a para evitar duplicidade.
+4. Abra [Instagram Web](https://www.instagram.com/) na própria conta e recarregue.
+5. Clique na ilha flutuante **Zentra-Flow**, no canto inferior direito, ou no comando do menu da extensão.
+
+As URLs de atualização desta beta apontam para a branch de homologação. Não é necessário instalar Node.js, npm, banco de dados ou servidor.
+
+### Utilização
+
+| Ferramenta | Procedimento |
+| :--- | :--- |
+| Exportação | Abra Exportar, confirme e confira a quantidade de registros do JSON gerado com o perfil. |
+| Não seguidores | Abra Não seguidores, revise o resultado e confirme apenas se concordar com os perfis selecionados. |
+| Posts | Importe arquivos `followers*.json`, revise as menções pertinentes, copie e cole manualmente na legenda. |
+| Stories | Importe arquivos JSON, revise e copie as menções pertinentes. No editor do Story, selecione os perfis sugeridos para ativar as menções. |
+
+## 04 / DESIGN SYSTEM
+
+<table>
+<tr><td width="24%" align="center"><img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/assets/logo.svg" width="132" alt="Marca Zentra-Flow"></td><td><b>ZENTRA-FLOW</b><br>Material UX · Liquid Glass · Dynamic Island<br><br>Marca vetorial em Z, superfícies escuras, gradientes azul/violeta/magenta e interface responsiva com ícones SVG incorporados.</td></tr>
+</table>
+
+| Token | Cor |
+| :--- | :--- |
+| Background | ![0B0D14](https://img.shields.io/badge/%230B0D14-0B0D14?style=flat-square) |
+| Surface | ![161B26](https://img.shields.io/badge/%23161B26-161B26?style=flat-square) |
+| Indigo | ![312E81](https://img.shields.io/badge/%23312E81-312E81?style=flat-square) |
+| Electric blue | ![3B82F6](https://img.shields.io/badge/%233B82F6-3B82F6?style=flat-square) |
+| Violet | ![8B5CF6](https://img.shields.io/badge/%238B5CF6-8B5CF6?style=flat-square) |
+| Magenta | ![EC4899](https://img.shields.io/badge/%23EC4899-EC4899?style=flat-square) |
+| Soft indigo | ![A5B4FC](https://img.shields.io/badge/%23A5B4FC-A5B4FC?style=flat-square) |
+
+- **Material UX:** cards, hierarquia, estados de interação e foco de teclado.
+- **Liquid Glass:** superfícies translúcidas, blur e bordas suaves.
+- **Dynamic Island:** lançador compacto com estado contextual durante operações.
+- **Motion:** transições e suporte a `prefers-reduced-motion` no painel principal.
+- **Assets:** [Logo SVG](https://github.com/Zentra-Projects/Zentra-Flow/blob/feat/violentmonkey/assets/logo.svg) · [Capa SVG](https://github.com/Zentra-Projects/Zentra-Flow/blob/feat/violentmonkey/assets/cover.svg).
+
+## 05 / ARQUITETURA
 
 ```mermaid
 flowchart TD
- A[Verificar sessão] --> B[Listar seguidores e seguidos]
- B --> C[Comparar listas]
- C --> D[Exibir candidatos]
- D --> E{Confirmar?}
- E -->|Sim| F[Executar lote]
- E -->|Não| G[Cancelar]
- F --> H[Verificar resposta]
- H -->|Erro| I[Interromper]
- H -->|Sucesso| J[Registrar resultado]
+ A["Instagram Web"] --> B["Violentmonkey"]
+ B --> C["Zentra-Flow / Shadow DOM"]
+ C --> D["Dynamic Island / painel"]
+ D --> E["Exportar seguidores"]
+ D --> F["Verificar não seguidores"]
+ D --> G["Menções / Posts"]
+ D --> H["Menções / Stories"]
+ E --> I["API interna / leitura"]
+ I --> J["JSON local"]
+ F --> K["Comparar listas"]
+ K --> L{"Confirmação"}
+ L -->|Não| M["Cancelar"]
+ L -->|Sim| N["Unfollow / verificar resposta"]
+ J --> O["Importação local"]
+ O --> G
+ O --> H
+ G --> P["Copiar texto"]
+ H --> P
 ```
 
-## Privacidade e limitações
+| Camada | Tecnologia | Responsabilidade |
+| :--- | :--- | :--- |
+| Runtime | JavaScript ES2020+ | Lógica e tratamento de eventos |
+| Interface | DOM / Shadow DOM | Componentes isolados da página |
+| Design | CSS3 / SVG | Layout, ícones, blur e animações |
+| Integração | Violentmonkey | Injeção e atualização do userscript |
+| Dados | JSON / File API | Importação e exportação locais |
+| Rede | Fetch API | Consultas e ações na própria sessão do Instagram |
 
-- Execute somente na sua própria conta.
-- O código não envia credenciais a serviços externos.
-- A operação usa endpoints internos do Instagram, sujeitos a alterações e restrições.
-- A comparação depende da integridade das listas retornadas; confira todos os candidatos.
-- Não há garantia contra limitações de conta. Respeite os termos da plataforma.
-- O script não foi validado em uma sessão real do Instagram.
-- Não há instalação de pacotes nem dependências externas para executar o script.
+## 06 / MAPA DO REPOSITÓRIO
 
-## Estrutura
+Estrutura da branch de homologação:
 
 ```text
-SCRIPTS-INSTAGRAM/
-├── README.md
+Zentra-Flow/
+├── assets/
+│   ├── cover.svg
+│   └── logo.svg
+├── instagram-toolkit.user.js
 ├── exportar-seguidores.js
 ├── mencionar-post.js
 ├── mencionar-story.js
-└── unfollow-nao-seguidores.js
+├── unfollow-nao-seguidores.js
+└── README.md
 ```
+
+Os quatro scripts originais continuam acessíveis na `main` para revisão. Para o uso habitual, prefira o [userscript integrado](https://github.com/Zentra-Projects/Zentra-Flow/blob/feat/violentmonkey/instagram-toolkit.user.js).
+
+## 07 / CONFIGURAÇÃO E DADOS
+
+| Parâmetro da edição beta | Valor |
+| :--- | :--- |
+| Limite local de unfollow | 10 por execução |
+| Intervalo entre unfollows | 5 segundos |
+| Seleção local em posts | Até 10 |
+| Seleção local em Stories | Até 20 |
+| Arquivos aceitos nas menções | `followers.json`, `followers_1.json`, `followers_2.json` e equivalentes numerados |
+
+Os números acima são limites do código, não garantias ou limites oficiais do Instagram. A importação remove duplicatas e embaralha a ordem dos perfis; novos sorteios podem repetir nomes. Utilize somente menções pertinentes.
+
+O script avulso de unfollow preservado na `main` declara 300 por execução, diferentemente da edição beta. Não confunda os dois limites. A exportação oficial da Central de Contas pode ser usada em substituição à exportação por API interna.
+
+## 08 / SEGURANÇA E PRIVACIDADE
+
+| Controle | Situação |
+| :--- | :--- |
+| Escopo | `https://www.instagram.com/*` |
+| Execução de ferramentas | Solicitação explícita do usuário |
+| Permissão do gerenciador | `GM_registerMenuCommand` |
+| Bibliotecas externas em runtime | Nenhuma |
+| Telemetria própria | Não implementada |
+| Credenciais | Não enviadas a terceiros pelo script |
+| Falhas da API | Interrupção quando erros ou restrições são detectados |
+| Auditoria | Registro de atividade em memória no painel |
+
+> [!WARNING]
+> As funções de exportação e unfollow dependem de endpoints internos e da sessão do Instagram. Podem falhar, omitir registros ou sofrer restrições. Não há garantia contra bloqueios de conta. A execução no contexto de página pode ser afetada por CSP ou pelo navegador. Revise o código, respeite os termos da plataforma, use somente a própria conta e não compartilhe arquivos contendo dados de seguidores.
+
+## 09 / VALIDAÇÃO E PUBLICAÇÃO
+
+| Verificação | Estado |
+| :--- | :--- |
+| Sintaxe do userscript | Validada sem execução |
+| Logo e capa SVG | Publicadas na branch beta |
+| Instalação real via Violentmonkey | Pendente |
+| Exportação, comparação e confirmação reais | Pendentes |
+| Seleção e cópia em navegador | Pendentes |
+| Promoção do código para main | Pendente |
+
+Para desenvolvimento local: `node --check instagram-toolkit.user.js` na branch beta. A checagem sintática não substitui testes de interface ou integração.
+
+## 10 / CHANGELOG
+
+### v0.2.0 · BETA — 02/12/2026
+
+- Rebranding para Zentra-Flow, logo e capa vetoriais.
+- Painel Material UX, Liquid Glass, ícones SVG e Dynamic Island.
+- Cards responsivos, feedback de atividade e transições.
+- Links de instalação e atualização da branch experimental.
+
+### v0.1.0 · BETA
+
+- Consolidação dos quatro scripts originais em um userscript.
+- Painel flutuante, menu da extensão e execução manual.
+- Limite de unfollow da edição integrada ajustado para 10.
+- Validação sintática sem sessão real.
+
+---
+
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/assets/logo.svg" width="64" alt="Zentra-Flow">
+
+**ZENTRA PROJECTS**  
+*Engenharia de software · Interfaces · Ferramentas digitais*
+
+[![Website](https://img.shields.io/badge/WEBSITE-JAROD.COM.BR-161B26?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jarod.com.br)
+[![GitHub](https://img.shields.io/badge/GITHUB-ZENTRA%20PROJECTS-161B26?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Zentra-Projects)
+[![PGP](https://img.shields.io/badge/OPENPGP-CHAVE%20PÚBLICA-312E81?style=for-the-badge&logo=gnuprivacyguard&logoColor=white)](https://github.com/jarodofc.gpg)
+
+A chave pública identifica o perfil; este link não equivale a uma assinatura criptográfica do README.
+
+Projeto independente, sem afiliação com Instagram ou Meta.
+
+[Reportar problema](https://github.com/Zentra-Projects/Zentra-Flow/issues) · [Homologação](https://github.com/Zentra-Projects/Zentra-Flow/pull/1)
+
+</div>
