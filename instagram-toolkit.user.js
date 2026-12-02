@@ -1,18 +1,18 @@
 // ==UserScript==
-// @name         SCRIPTS-INSTAGRAM | Toolkit
-// @namespace    https://github.com/jarodofc/SCRIPTS-INSTAGRAM
-// @version      0.1.0
+// @name         Zentra-Flow | Social Workflow Toolkit
+// @namespace    https://github.com/Zentra-Projects/Zentra-Flow
+// @version      0.2.0
 // @description  Ferramentas para gerenciar a própria conta, com execução manual.
 // @author       jarodofc
-// @homepageURL  https://github.com/jarodofc/SCRIPTS-INSTAGRAM
-// @supportURL   https://github.com/jarodofc/SCRIPTS-INSTAGRAM/issues
+// @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
+// @supportURL   https://github.com/Zentra-Projects/Zentra-Flow/issues
 // @match        https://www.instagram.com/*
 // @run-at       document-idle
 // @noframes
 // @inject-into  page
 // @grant        GM_registerMenuCommand
-// @updateURL    https://raw.githubusercontent.com/jarodofc/SCRIPTS-INSTAGRAM/main/instagram-toolkit.user.js
-// @downloadURL  https://raw.githubusercontent.com/jarodofc/SCRIPTS-INSTAGRAM/main/instagram-toolkit.user.js
+// @updateURL    https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js
+// @downloadURL  https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js
 // ==/UserScript==
 
 (() => {
@@ -20,81 +20,48 @@
     if (location.origin !== "https://www.instagram.com" || window.top !== window.self) return;
     const id = "si-toolkit-launcher";
     if (document.getElementById(id)) return;
-    const host = document.createElement("div");
-    host.id = id;
-    host.style.cssText = "position:fixed;right:16px;bottom:24px;z-index:2147483646;";
-    const root = host.attachShadow({mode:"open"});
-    const css = document.createElement("style");
-    css.textContent = `
-      *{box-sizing:border-box} :host{color-scheme:dark}
-      button{font:600 14px system-ui;color:#eef2ff;background:#292d39;border:1px solid #ffffff24;border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left}
-      button:hover{background:#394054}button:focus-visible{outline:2px solid #93b4ff}button:disabled{opacity:.5;cursor:default}
-      #toggle{border-radius:32px;background:#181b25;box-shadow:0 8px 32px #0006}
-      section{width:min(360px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:#181b25ed;color:#eef2ff;backdrop-filter:blur(18px);border:1px solid #ffffff26;border-radius:24px;padding:16px;margin-bottom:8px;box-shadow:0 14px 44px #0006;font:14px system-ui}
-      header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-      h2{font-size:18px;margin:0}p{line-height:1.5;color:#b8c0d6}nav{display:grid;gap:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;font:12px system-ui;color:#b8c0d6}
-      [hidden]{display:none!important}
+
+    const icons={"brand":"<path d=\"M4 5h16L4 19h16M14 5h6v6M4 13v6h6\"/>","download":"<path d=\"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4\"/>","users":"<circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"M3 20v-3a6 6 0 0 1 12 0v3m2-9h5\"/>","post":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m4 18 6-5 4 3 5-6\"/>","story":"<circle cx=\"12\" cy=\"12\" r=\"9\" stroke-dasharray=\"4 3\"/><path d=\"m10 8 6 4-6 4z\"/>","close":"<path d=\"m6 6 12 12M6 18 18 6\"/>"};
+    function glyph(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");for(const [k,v] of Object.entries({viewBox:"0 0 24 24",width:"24",height:"24",fill:"none",stroke:"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))svg.setAttribute(k,v);const parsed=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+icons[name]+'</svg>',"image/svg+xml");for(const node of parsed.documentElement.children)svg.append(document.importNode(node,true));return svg;}
+    const host=document.createElement("div");host.id=id;host.style.cssText="position:fixed;right:18px;bottom:24px;z-index:2147483646;";
+    const root=host.attachShadow({mode:"open"});
+    const css=document.createElement("style");
+    css.textContent=`
+    *{box-sizing:border-box}:host{color-scheme:dark;--ink:#f5f3ff;--muted:#b8c0de;--line:#a5b4fc38;--accent:#a5b4fc;--gradient:linear-gradient(115deg,#3b82f6,#8b5cf6,#ec4899);font:14px system-ui,sans-serif}
+    button{font:600 14px system-ui;color:var(--ink);background:#252a40;border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:left;transition:background .18s,transform .18s,border-color .18s}button:hover{background:#353b59;border-color:#a5b4fc80}button:active{transform:scale(.97)}button:focus-visible{outline:2px solid #a5b4fc;outline-offset:3px}button:disabled{opacity:.5;cursor:default}
+    #toggle{display:flex;align-items:center;gap:10px;border-radius:40px;background:#10131fef;backdrop-filter:blur(24px);box-shadow:0 8px 36px #0008;min-height:48px;margin-left:auto;padding:9px 16px;max-width:calc(100vw - 36px)}
+    #toggle svg{color:var(--accent)}#toggle[data-busy=true] .dot{background:#a5b4fc;animation:pulse 1s infinite alternate}.dot{width:7px;height:7px;border-radius:50%;background:#91e6bc;flex:none}.island-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+    section{width:min(400px,calc(100vw - 36px));max-height:75vh;overflow:auto;background:radial-gradient(ellipse at top left,#312e814d,transparent 55%),#161b26ed;color:var(--ink);backdrop-filter:blur(26px) saturate(1.35);border:1px solid var(--line);border-radius:28px;padding:20px;margin-bottom:10px;box-shadow:0 20px 64px #0008,inset 0 1px 0 #ffffff18;animation:arrive .22s ease-out}
+    header{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;width:48px;height:48px;background:var(--gradient);border-radius:16px;color:white;flex:none}.heading{flex:1;min-width:0}h2{font-size:20px;margin:0;letter-spacing:-.5px}small,p{color:var(--muted);line-height:1.5}small{font-size:11px}.close{padding:8px;display:grid;place-items:center;border-radius:50%;background:transparent}
+    .session{background:#a5b4fc12;border:1px solid var(--line);border-radius:16px;padding:12px;margin:18px 0;color:#dce1ff}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:14px 0 8px}
+    nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{display:flex;align-items:flex-start;flex-direction:column;gap:8px;min-height:112px;background:linear-gradient(145deg,#323657aa,#202539bd);box-shadow:inset 0 1px 0 #ffffff10}.tile svg{color:var(--accent);width:25px;height:25px}.tile small{font-weight:400}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;background:#0b0d14a0;border-radius:14px;padding:12px;font:12px system-ui;color:var(--muted);margin:0}footer{display:flex;justify-content:space-between;margin-top:14px;font-size:11px;color:var(--muted)}[hidden]{display:none!important}
+    @keyframes arrive{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}@keyframes pulse{to{opacity:.35}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
     `;
     root.append(css);
-    const make = (tag,label,parent) => {
-        const el = document.createElement(tag);
-        el.textContent = label;
-        parent.append(el);
-        return el;
-    };
-    const panel = make("section","",root);
-    panel.hidden = true;
-    panel.setAttribute("aria-label","SCRIPTS-INSTAGRAM");
-    const header = make("header","",panel);
-    make("h2","Instagram Toolkit",header);
-    const close = make("button","Fechar",header);
-    make("p","Ferramentas locais • Nenhuma ação automática ao abrir a página.",panel);
-    const nav = make("nav","",panel);
-    const status = make("pre","Pronto.",panel);
-    status.setAttribute("role","status");
-    const toggle = make("button","Instagram Toolkit",root);
-    toggle.id = "toggle";
-    toggle.setAttribute("aria-expanded","false");
-    function show(open) {
-        panel.hidden = !open;
-        toggle.setAttribute("aria-expanded",String(open));
-    }
-    toggle.onclick = () => show(panel.hidden);
-    close.onclick = () => show(false);
-    let busy = false;
-    const buttons = [];
-    let logs = [];
-    function log(...args) {
-        logs.push(args.map(v=>typeof v==="string"?v:String(v)).join(" "));
-        logs = logs.slice(-30);
-        status.textContent = logs.join("\n");
-    }
-    const logger = {log,info:log,error:log,clear:()=>{logs=[];status.textContent="";},table:rows=>log(rows.slice(0,100).map(row=>"@"+row.usuario).join("\n")+(rows.length>100?"\n… "+(rows.length-100)+" perfis adicionais":""))};
-    async function run(task) {
-        if (busy) return;
-        busy = true;
-        show(true);
-        buttons.forEach(b=>b.disabled=true);
-        logger.clear();
-        log("Iniciando...");
-        try { await task(); }
-        catch (error) { log("Operação interrompida:",error.message); }
-        finally { busy=false;buttons.forEach(b=>b.disabled=false); }
-    }
-    function add(label,action) {
-        const btn = make("button",label,nav);
-        buttons.push(btn);
-        btn.onclick = action;
-    }
-    add("Exportar seguidores (JSON)",()=>run(exportFollowers));
-    add("Verificar / deixar de seguir",()=>run(unfollowNonFollowers));
-    add("Preparar menções • Posts",()=>{show(false);openMentions(false);});
-    add("Preparar menções • Stories",()=>{show(false);openMentions(true);});
-    host.addEventListener("keydown",event=>{if(event.key==="Escape")show(false);});
-    document.body.append(host);
-    if (typeof GM_registerMenuCommand === "function") {
-        GM_registerMenuCommand("Abrir Instagram Toolkit",()=>show(true));
-    }
+    const make=(tag,label,parent)=>{const el=document.createElement(tag);el.textContent=label;parent.append(el);return el;};
+    const panel=make("section","",root);panel.id="zf-panel";panel.hidden=true;panel.setAttribute("aria-label","Zentra-Flow");
+    const header=make("header","",panel),mark=make("div","",header);mark.className="mark";mark.append(glyph("brand"));
+    const heading=make("div","",header);heading.className="heading";make("h2","Zentra-Flow",heading);make("small","SOCIAL WORKFLOW TOOLKIT",heading);
+    const close=make("button","",header);close.className="close";close.setAttribute("aria-label","Fechar painel");close.append(glyph("close"));
+    make("div","Controle local · Ações manuais",panel).className="session";
+    make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
+    const status=make("pre","Pronto.",panel);status.setAttribute("role","log");status.setAttribute("aria-live","polite");
+    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.0 · BETA",footer);
+    const toggle=make("button","",root);toggle.id="toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
+    toggle.append(glyph("brand"));const island=make("span","Zentra-Flow",toggle);island.className="island-label";make("span","",toggle).className="dot";
+    function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
+    let busy=false;const buttons=[];let logs=[];
+    function log(...args){logs.push(args.map(v=>String(v)).join(" "));logs=logs.slice(-30);status.textContent=logs.join("\n");status.scrollTop=status.scrollHeight;}
+    const logger={log,info:log,error:log,clear:()=>{logs=[];status.textContent="";},table:rows=>log(rows.slice(0,100).map(row=>"@"+row.usuario).join("\n")+(rows.length>100?"\n… "+(rows.length-100)+" perfis adicionais":""))};
+    async function run(task,label){if(busy)return;busy=true;show(true);toggle.dataset.busy="true";island.textContent=label;buttons.forEach(b=>b.disabled=true);logger.clear();log("Iniciando...");try{await task();}catch(error){log("Operação interrompida:",error.message);}finally{busy=false;toggle.dataset.busy="false";island.textContent="Zentra-Flow";buttons.forEach(b=>b.disabled=false);}}
+    function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=action;}
+    add("download","Exportar","Seguidores em JSON",()=>run(exportFollowers,"Exportando…"));
+    add("users","Não seguidores","Verificar e revisar",()=>run(unfollowNonFollowers,"Verificando…"));
+    add("post","Posts","Preparar menções",()=>{show(false);openMentions(false);});
+    add("story","Stories","Selecionar menções",()=>{show(false);openMentions(true);});
+    host.addEventListener("keydown",e=>{if(e.key==="Escape"){show(false);toggle.focus();}});document.body.append(host);
+    if(typeof GM_registerMenuCommand==="function")GM_registerMenuCommand("Abrir Zentra-Flow",()=>show(true));
 
     function exportFollowers() {
         const console = logger;
@@ -356,7 +323,7 @@ return (async () => {
     root.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0009;display:grid;place-items:center;padding:12px;box-sizing:border-box;overflow:auto";
     const shadow = root.attachShadow({mode:"open"});
     const css = document.createElement("style");
-    css.textContent = "*{box-sizing:border-box}section{width:min(520px,92vw);max-height:calc(100dvh - 24px);overflow:auto;background:#18181b;color:#fafafa;font:14px system-ui;padding:20px;border:1px solid #444;border-radius:16px;box-shadow:0 20px 70px #0008}header,.actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h2{font-size:20px;margin:0}p{color:#bbb;line-height:1.5}button,input,textarea{font:inherit}button{background:#34343c;color:white;border:0;border-radius:8px;padding:10px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{background:#3467d6}input[type=search],textarea{display:block;width:100%;padding:10px;border:1px solid #555;border-radius:8px;background:#25252b;color:white}input[type=file]{max-width:100%;margin:10px 0}.list{max-height:30vh;overflow:auto;border:1px solid #444;border-radius:8px;margin:12px 0}label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #333;cursor:pointer}input[type=checkbox]{accent-color:#769aff;width:18px;height:18px}.actions{justify-content:flex-start;margin-top:10px}[hidden]{display:none!important}textarea{min-height:72px;resize:vertical}.error{color:#fca5a5}";
+    css.textContent = "*{box-sizing:border-box}section{width:min(520px,92vw);max-height:calc(100dvh - 24px);overflow:auto;background:#161b26ed;backdrop-filter:blur(24px) saturate(1.3);color:#f5f3ff;font:14px system-ui;padding:20px;border:1px solid #a5b4fc55;border-radius:28px;box-shadow:0 20px 70px #0008}header,.actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h2{font-size:20px;margin:0}p{color:#bbb;line-height:1.5}button,input,textarea{font:inherit}button{background:#292f49;color:white;border:1px solid #a5b4fc38;border-radius:14px;padding:10px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{background:#633bc0}input[type=search],textarea{display:block;width:100%;padding:10px;border:1px solid #555;border-radius:8px;background:#202539;color:white}input[type=file]{max-width:100%;margin:10px 0}.list{max-height:30vh;overflow:auto;border:1px solid #444;border-radius:8px;margin:12px 0}label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #333;cursor:pointer}input[type=checkbox]{accent-color:#769aff;width:18px;height:18px}.actions{justify-content:flex-start;margin-top:10px}[hidden]{display:none!important}textarea{min-height:72px;resize:vertical}.error{color:#fca5a5}";
     shadow.append(css);
     const make = (tag, text, parent) => {
         const node = document.createElement(tag);
@@ -368,7 +335,7 @@ return (async () => {
     panel.setAttribute("role","dialog");
     panel.setAttribute("aria-label","Selecionar seguidores");
     const header = make("header","",panel);
-    make("h2",story ? "Menções RANDOM · Stories" : "Menções RANDOM · Posts",header);
+    make("h2",story ? "Zentra-Flow · Stories" : "Zentra-Flow · Posts",header);
     make("button","Fechar",header).onclick = () => root.remove();
     make("p","Importe followers_*.json para sortear os perfis automaticamente. Revise a seleção antes de copiar.",panel);
     const input = make("input","",panel);
