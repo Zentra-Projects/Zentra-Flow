@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zentra-Flow | Social Workflow Toolkit
 // @namespace    https://github.com/Zentra-Projects/Zentra-Flow
-// @version      0.2.0
+// @version      0.2.1
 // @description  Ferramentas para gerenciar a própria conta, com execução manual.
 // @author       jarodofc
 // @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
@@ -47,7 +47,7 @@
     make("div","Controle local · Ações manuais",panel).className="session";
     make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
     const status=make("pre","Pronto.",panel);status.setAttribute("role","log");status.setAttribute("aria-live","polite");
-    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.0 · BETA",footer);
+    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.1 · BETA",footer);
     const toggle=make("button","",root);toggle.id="toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
     toggle.append(glyph("brand"));const island=make("span","Zentra-Flow",toggle);island.className="island-label";make("span","",toggle).className="dot";
     function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
@@ -58,7 +58,7 @@
     function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=action;}
     add("download","Exportar","Seguidores em JSON",()=>run(exportFollowers,"Exportando…"));
     add("users","Não seguidores","Verificar e revisar",()=>run(unfollowNonFollowers,"Verificando…"));
-    add("post","Posts","Preparar menções",()=>{show(false);openMentions(false);});
+    add("post","Comentários","Preparar menções",()=>{show(false);openMentions(false);});
     add("story","Stories","Selecionar menções",()=>{show(false);openMentions(true);});
     host.addEventListener("keydown",e=>{if(e.key==="Escape"){show(false);toggle.focus();}});document.body.append(host);
     if(typeof GM_registerMenuCommand==="function")GM_registerMenuCommand("Abrir Zentra-Flow",()=>show(true));
@@ -335,9 +335,9 @@ return (async () => {
     panel.setAttribute("role","dialog");
     panel.setAttribute("aria-label","Selecionar seguidores");
     const header = make("header","",panel);
-    make("h2",story ? "Zentra-Flow · Stories" : "Zentra-Flow · Posts",header);
+    make("h2",story ? "Zentra-Flow · Stories" : "Zentra-Flow · Comentários",header);
     make("button","Fechar",header).onclick = () => root.remove();
-    make("p","Importe followers_*.json para sortear os perfis automaticamente. Revise a seleção antes de copiar.",panel);
+    make("p","Importe followers_*.json. Selecione apenas menções pertinentes e revise antes de copiar.",panel);
     const input = make("input","",panel);
     input.type = "file"; input.accept = ".json,application/json"; input.multiple = true;
     const status = make("p","Selecione o arquivo JSON.",panel);
@@ -355,9 +355,14 @@ return (async () => {
     const copy = make("button","Copiar menções",actions); copy.className = "primary";
     const clear = make("button","Limpar seleção",actions);
     const random = make("button","Sortear novamente",actions);
-    make("p", story ? "Cada grupo contém até 20 perfis. Para ativar as menções, selecione os perfis sugeridos no editor de um Story separado. Publique manualmente apenas quando pertinente." : "Cole na legenda da publicação e revise antes de publicar.",work);
+    random.hidden = !story;
+    const markPublished = make("button","Registrar como publicado",actions);
+    markPublished.hidden = story;
+    const progress = make("progress","",work); progress.hidden = story; progress.max=1; progress.value=0; progress.setAttribute("aria-label","Menções registradas manualmente");
+    make("p", story ? "Cada grupo contém até 20 perfis. Para ativar as menções, selecione os perfis sugeridos no editor de um Story separado. Publique manualmente apenas quando pertinente." : "Cole no campo de comentários e publique manualmente. Registre apenas menções realmente publicadas. O progresso fica em memória enquanto o painel estiver aberto.",work);
     let nomes = [], page = 0, version = 0;
     const selected = new Set();
+    const published = new Set();
     function shuffle() {
         for (let i = nomes.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -366,15 +371,16 @@ return (async () => {
     }
     function selectGroup() {
         selected.clear();
-        for (const name of nomes.slice(page * limite, (page + 1) * limite)) selected.add(name);
+        if (story) for (const name of nomes.slice(page * limite, (page + 1) * limite)) selected.add(name);
         search.value = "";
         render();
     }
-    const pages = () => Math.max(1,Math.ceil(nomes.length/limite));
+    const pages = () => Math.max(1,Math.ceil((story?nomes.length:nomes.length-published.size)/limite));
     function sync() {
         count.textContent = nomes.length+" seguidores importados · "+selected.size+"/"+limite+" selecionados";
         output.value = [...selected].map(n=>"@"+n).join(" ");
-        copy.disabled = clear.disabled = !selected.size;
+        copy.disabled = clear.disabled = markPublished.disabled = !selected.size;
+        if(!story){progress.max=Math.max(1,nomes.length);progress.value=published.size;count.textContent=nomes.length+" importados · "+published.size+" registrados · "+(nomes.length-published.size)+" não registrados · "+selected.size+"/"+limite+" selecionados";}
         for(const box of list.querySelectorAll("input[type=checkbox]")) {
             box.checked = selected.has(box.value);
             box.disabled = !box.checked && selected.size >= limite;
@@ -385,8 +391,8 @@ return (async () => {
     function render() {
         list.replaceChildren();
         const term = search.value.trim().toLowerCase().replace(/^@/,"");
-        const source = nomes.slice(page*limite,(page+1)*limite);
-        const matches = source.filter(n=>n.includes(term));
+        const source = story ? nomes.slice(page*limite,(page+1)*limite) : nomes.filter(n=>!published.has(n)).slice(page*limite,(page+1)*limite);
+        const matches = !story && term ? nomes.filter(n=>!published.has(n)&&n.includes(term)).slice(0,100) : source.filter(n=>n.includes(term));
         const frag = document.createDocumentFragment();
         for(const name of matches) {
             const label = make("label","",frag);
@@ -403,7 +409,7 @@ return (async () => {
     }
     function changePage(delta) {
         page = Math.max(0,Math.min(pages()-1,page+delta));
-        selectGroup(); status.textContent = "Grupo sorteado. Revise antes de copiar.";
+        selectGroup(); status.textContent = story ? "Grupo sorteado. Revise antes de copiar." : "Selecione somente perfis pertinentes ao comentário."
     }
     prev.onclick = () => changePage(-1); next.onclick = () => changePage(1);
     random.onclick = () => {
@@ -412,11 +418,18 @@ return (async () => {
     };
     search.oninput = render;
     clear.onclick = () => {selected.clear();sync();};
+    markPublished.onclick = () => {
+        if(story || !selected.size) return;
+        if(!confirm("Confirme somente se você já publicou manualmente o comentário com todas as menções selecionadas.")) return;
+        for(const name of selected) published.add(name);
+        selected.clear();page=Math.min(page,pages()-1);search.value="";render();
+        status.textContent="Registro manual atualizado: "+published.size+" menções. Não representa confirmação do Instagram.";
+    };
     copy.onclick = async () => {
         if(!selected.size) return;
         try {
             await navigator.clipboard.writeText(output.value);
-            status.textContent = "Menções copiadas. Revise antes de publicar.";
+            status.textContent = story ? "Menções copiadas. Revise antes de publicar." : "Copiado. Cole no comentário, revise e publique manualmente. Registre somente após publicar.";
         } catch {
             output.focus(); output.select();
             status.textContent = "Pressione Ctrl+C para copiar o texto selecionado.";
@@ -439,10 +452,10 @@ return (async () => {
             }
             if(!set.size) throw new Error("Nenhum seguidor válido encontrado.");
             if(current !== version) return;
-            nomes = [...set]; shuffle(); page = 0;
+            nomes = [...set]; published.clear(); if(story) shuffle(); else nomes.sort(); page = 0;
             work.hidden = false;
             selectGroup();
-            status.textContent = "Grupo sorteado automaticamente. Revise antes de copiar.";
+            status.textContent = story ? "Grupo sorteado automaticamente. Revise antes de copiar." : "Lista importada. Escolha perfis pertinentes e prepare seu comentário.";
         } catch(error) {
             if(current !== version) return;
             status.className = "error"; status.textContent = error.message; input.value = "";
