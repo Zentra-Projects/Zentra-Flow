@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zentra-Flow | Social Workflow Toolkit
 // @namespace    https://github.com/Zentra-Projects/Zentra-Flow
-// @version      0.2.7
+// @version      0.2.8
 // @description  Ferramentas para gerenciar a própria conta, com execução manual.
 // @author       jarodofc
 // @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
@@ -50,7 +50,7 @@
     const sessionInfo=make("div","Controle local · Ações manuais",panel);sessionInfo.className="session";
     make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
     const status=make("pre","Pronto.",panel);status.setAttribute("role","log");status.setAttribute("aria-live","polite");
-    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.7",footer);
+    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.8",footer);
     const toggle=make("button","",root);toggle.id="toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
     toggle.append(glyph("brand"));const island=make("span","Zentra-Flow",toggle);island.className="island-label";make("span","",toggle).className="dot";
     function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open){try{sessionInfo.textContent=cacheDescription(loadFollowers());}catch(e){sessionInfo.textContent=e.message;}}}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
@@ -235,14 +235,35 @@ return (async () => {
         if(!names.size)make("p","Nenhum link de perfil visível. Abra uma lista de perfis e atualize.");
         document.body.append(host);
     }
+    function commentEditor(node){
+        if(!node||typeof node.closest!=="function")return null;
+        const field=node.closest('textarea,[contenteditable="true"],[contenteditable="plaintext-only"]');
+        if(!field||field.getRootNode()!==document||!field.isConnected)return null;
+        if(field.disabled||field.readOnly||field.getAttribute("aria-disabled")==="true")return null;
+        const hint=[field.getAttribute("aria-label"),field.getAttribute("placeholder"),field.getAttribute("data-placeholder"),field.getAttribute("aria-placeholder"),field.closest("form")?.getAttribute("aria-label")].filter(Boolean).join(" ");
+        if(!/coment|comment/i.test(hint))return null;
+        return field;
+    }
     function insertReviewedDraft(field,text){
-        if(!(field instanceof HTMLTextAreaElement)||!field.isConnected||field.disabled||field.readOnly)throw Error("Escolha uma caixa de comentário editável.");
-        if(field.value.trim())throw Error("O campo já contém texto. Revise e limpe manualmente antes de inserir.");
-        const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value")?.set;
-        if(!setter)throw Error("Campo incompatível. Use Copiar rascunho.");
-        setter.call(field,text);field.dispatchEvent(new Event("input",{bubbles:true}));
+        if(!field||commentEditor(field)!==field)throw Error("Selecione uma caixa de comentário editável.");
+        if(!text.trim())throw Error("Rascunho vazio.");
+        const textarea=field.tagName==="TEXTAREA";
+        const getText=()=>textarea?field.value:field.textContent||"";
+        if(getText().trim())throw Error("O campo já contém texto. Revise e limpe manualmente antes de inserir.");
         field.focus();
-        if(field.value!==text)throw Error("O editor não aceitou o rascunho. Use Copiar rascunho.");
+        if(textarea){
+            const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value")?.set;
+            if(!setter)throw Error("Editor incompatível. Use Copiar rascunho.");
+            setter.call(field,text);
+            field.dispatchEvent(new Event("input",{bubbles:true,composed:true}));
+        }else{
+            const selection=document.getSelection();
+            if(!selection)throw Error("Editor incompatível. Use Copiar rascunho.");
+            const range=document.createRange();range.selectNodeContents(field);
+            selection.removeAllRanges();selection.addRange(range);
+            if(typeof document.execCommand!=="function"||!document.execCommand("insertText",false,text))throw Error("O editor não aceitou a inserção. Use Copiar rascunho.");
+        }
+        if(getText()!==text)throw Error("O editor não confirmou o texto. Revise ou use Copiar rascunho.");
     }
 
     function openCommentDrafts(){
@@ -277,7 +298,7 @@ const copy=make("button","Copiar rascunho",actions);copy.className="primary";
 const insert=make("button","Inserir no comentário",actions);
 let targetField=null;
 const targetInfo=make("p","Clique na caixa de comentário do Instagram para selecioná-la.",drafts);
-function pickField(e){const field=e.target;if(!(field instanceof HTMLTextAreaElement)||field.getRootNode()!==document)return;const hint=[field.getAttribute("aria-label"),field.getAttribute("placeholder")].filter(Boolean).join(" ");if(!/coment|comment/i.test(hint))return;targetField=field;targetInfo.textContent="Caixa de comentário selecionada.";}
+function pickField(e){const field=commentEditor(e.target);if(!field)return;targetField=field;targetInfo.textContent="Caixa de comentário selecionada.";}
 const done=make("button","Já publiquei",actions),back=make("button","Voltar à seleção",actions);
 make("p","Clique na caixa de comentário do Instagram e use Inserir no comentário ou Copiar rascunho. Publique manualmente; Já publiquei prepara o próximo rascunho selecionado. Nenhum comentário é enviado pelo script.",drafts);
 let names=[],queue=[],index=0,page=0;const chosen=new Set(),registered=new Set();
@@ -298,7 +319,7 @@ output.value=current?current.map(n=>"@"+n).join(" "):"";copy.disabled=done.disab
 status.textContent=current?"Revise o rascunho e publique manualmente.":"Seleção concluída. O registro é local, não uma confirmação do Instagram.";
 }
 start.onclick=()=>{assertAccount();const arr=[...chosen].filter(n=>!registered.has(n));if(!arr.length)return;queue=[];for(let i=0;i<arr.length;i+=perComment)queue.push(arr.slice(i,i+perComment));index=0;selection.hidden=true;drafts.hidden=false;refresh.disabled=true;showDraft();};
-insert.onclick=()=>{try{assertAccount();if(!queue[index])return;if(!targetField)throw Error("Clique primeiro na caixa de comentário do Instagram.");insertReviewedDraft(targetField,output.value);status.textContent="Rascunho inserido. Revise e publique manualmente.";targetField=null;targetInfo.textContent="Selecione a caixa de comentário para uma nova inserção.";}catch(e){status.textContent=e.message;}};
+insert.onclick=()=>{try{assertAccount();if(!queue[index])return;if(!targetField||commentEditor(targetField)!==targetField)throw Error("Clique primeiro na caixa de comentário do Instagram. Se o editor não for reconhecido, use Copiar rascunho.");insertReviewedDraft(targetField,output.value);status.textContent="Rascunho inserido. Revise e publique manualmente.";targetField=null;targetInfo.textContent="Selecione a caixa de comentário para uma nova inserção.";}catch(e){status.textContent=e.message;}};
 copy.onclick=async()=>{assertAccount();if(!queue[index])return;try{await navigator.clipboard.writeText(output.value);status.textContent="Copiado. Cole no comentário do Instagram.";}catch{output.focus();output.select();status.textContent="Pressione Ctrl+C para copiar."; }};
 done.onclick=()=>{assertAccount();if(!queue[index]||!confirm("Confirma que publicou manualmente este rascunho com todas as menções?"))return;for(const n of queue[index]){registered.add(n);chosen.delete(n);}index++;showDraft();};
 back.onclick=()=>{if(index<queue.length&&!confirm("Descartar os rascunhos ainda não publicados?"))return;queue=[];index=0;drafts.hidden=true;selection.hidden=false;refresh.disabled=false;page=0;render();};
@@ -306,7 +327,7 @@ close.onclick=()=>{if((chosen.size||registered.size)&&!confirm("Fechar e descart
 function applyLocal(data){assertAccount();names=data.names;chosen.clear();registered.clear();queue=[];index=0;page=0;search.value="";drafts.hidden=true;selection.hidden=false;refresh.hidden=true;render();status.textContent=cacheDescription(data)+(names.length?". Selecione perfis pertinentes.":". Nenhum seguidor na lista.");}
 function readLocal(){try{const data=loadFollowers(account);if(!data){status.textContent="Nenhum seguidor salvo nesta conta. Exporte uma vez aqui, sem baixar arquivo.";refresh.hidden=false;return;}applyLocal(data);}catch(e){status.textContent=e.message;refresh.hidden=false;}}
 refresh.onclick=async()=>{if(busy||refresh.disabled)return;try{assertAccount();busy=true;refresh.disabled=true;status.textContent="Exportando seguidores para a lista local…";const data=await exportFollowers({fromComments:true});if(host.isConnected&&data)applyLocal(data);}catch(e){if(host.isConnected)status.textContent=e.message;}finally{busy=false;refresh.disabled=false;}};
-document.body.append(host);document.addEventListener("focusin",pickField,true);const watcher=new MutationObserver(()=>{if(!host.isConnected){document.removeEventListener("focusin",pickField,true);watcher.disconnect();}});watcher.observe(document.body,{childList:true});readLocal();
+document.body.append(host);pickField({target:document.activeElement});document.addEventListener("focusin",pickField,true);document.addEventListener("click",pickField,true);const watcher=new MutationObserver(()=>{if(!host.isConnected){document.removeEventListener("focusin",pickField,true);document.removeEventListener("click",pickField,true);watcher.disconnect();}});watcher.observe(document.body,{childList:true});readLocal();
 }
     function openMentions(story) {
     if(!story){openCommentDrafts();return;}
