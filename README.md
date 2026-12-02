@@ -9,7 +9,7 @@
 *Controle sua conta. Organize seu fluxo. Trabalhe com simplicidade.*
 
 [![Zentra Projects](https://img.shields.io/badge/ZENTRA-PROJECTS-312E81?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Zentra-Projects)
-[![Versão](https://img.shields.io/badge/VERSÃO-0.2.7-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
+[![Versão](https://img.shields.io/badge/VERSÃO-0.2.8-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
 [![Instalação](https://img.shields.io/badge/INSTALAR-VIOLENTMONKEY-3B82F6?style=for-the-badge&logo=javascript&logoColor=white)](https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/instagram-toolkit.user.js)
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
@@ -31,7 +31,7 @@
 **Zentra-Flow** é o toolkit independente da Zentra Projects para organização da própria conta no Instagram Web. A edição userscript integra ferramentas em um painel flutuante, sem exigir a abertura do console a cada utilização.
 
 > [!IMPORTANT]
-> A versão **0.2.7** está publicada na `main`, com a edição de homologação sincronizada. Os scripts avulsos legados são distintos do userscript integrado. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
+> A versão **0.2.8** está publicada na `main`, com a edição de homologação sincronizada. Os scripts avulsos legados são distintos do userscript integrado. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
 
 ## 02 / MÓDULOS
 
@@ -189,6 +189,12 @@ Clique em **Exportar** para atualizar a lista local. Abra **Comentários** ou **
 Para desenvolvimento local: `node --check instagram-toolkit.user.js` na branch beta. A checagem sintática não substitui testes de interface ou integração.
 
 ## 10 / CHANGELOG
+
+### v0.2.8 — 02/12/2026
+
+- Inserção revisada de rascunhos compatível com caixas textarea e editores contenteditable identificados como comentários.
+- Reconhecimento da caixa por clique, foco ou campo já ativo. Protege texto existente e rejeita campos não reconhecidos.
+- Testes simulados de inserção e proteção aprovados. A publicação e confirmação permanecem manuais; teste real no Instagram pendente.
 
 ### v0.2.7 — 02/12/2026
 
