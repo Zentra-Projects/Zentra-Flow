@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zentra-Flow | Social Workflow Toolkit
 // @namespace    https://github.com/Zentra-Projects/Zentra-Flow
-// @version      0.2.4
+// @version      0.2.5
 // @description  Ferramentas para gerenciar a própria conta, com execução manual.
 // @author       jarodofc
 // @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
@@ -14,8 +14,8 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_deleteValue
-// @updateURL    https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js
-// @downloadURL  https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js
+// @updateURL    https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/instagram-toolkit.user.js
+// @downloadURL  https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/main/instagram-toolkit.user.js
 // ==/UserScript==
 
 (() => {
@@ -50,7 +50,7 @@
     const sessionInfo=make("div","Controle local · Ações manuais",panel);sessionInfo.className="session";
     make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
     const status=make("pre","Pronto.",panel);status.setAttribute("role","log");status.setAttribute("aria-live","polite");
-    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.4",footer);
+    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.5",footer);
     const toggle=make("button","",root);toggle.id="toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
     toggle.append(glyph("brand"));const island=make("span","Zentra-Flow",toggle);island.className="island-label";make("span","",toggle).className="dot";
     function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open){try{sessionInfo.textContent=cacheDescription(loadFollowers());}catch(e){sessionInfo.textContent=e.message;}}}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
@@ -61,7 +61,7 @@
     function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=()=>{try{action();}catch(e){show(true);log("Operação interrompida:",e.message);}};}
     add("download","Exportar","Salvar seguidores localmente",()=>run(exportFollowers,"Exportando…"));
     add("close","Limpar dados","Apagar lista local desta conta",()=>run(clearFollowers,"Limpando…"));
-    add("users","Não seguidores","Verificar e revisar",()=>run(unfollowNonFollowers,"Verificando…"));
+    add("users","Não seguidores","Comparar listas localmente",()=>{show(false);unfollowNonFollowers();});
     add("post","Comentários","Preparar menções",()=>{show(false);openMentions(false);});
     add("story","Stories","Selecionar menções",()=>{show(false);openMentions(true);});
     host.addEventListener("keydown",e=>{if(e.key==="Escape"){show(false);toggle.focus();}});document.body.append(host);
@@ -104,6 +104,7 @@
         GM_deleteValue(followerKey(account));
         if(loadFollowers(account)!==null)throw Error("Não foi possível apagar a lista local.");
         document.getElementById("si-mention-picker")?.remove();
+        document.getElementById("zf-review-panel")?.remove();
         log("Lista local apagada.");
     }
 
@@ -185,162 +186,24 @@ return (async () => {
 })();
 
     }
-    function unfollowNonFollowers() {
-        const console = logger;
-// SCRIPTS-INSTAGRAM — Unfollow de não seguidores
-// Execute no console do navegador em instagram.com, na sua própria conta.
-// APIs internas podem mudar. Revise a lista antes de confirmar.
-return (async () => {
-    const LIMITE = 10;
-    const INTERVALO = 5000;
-    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-    const cookie = nome => document.cookie.split("; ")
-        .find(c => c.startsWith(nome + "="))?.split("=")[1];
-
-    if (location.hostname !== "www.instagram.com")
-        return console.error("Abra o Instagram primeiro.");
-
-    const userId = cookie("ds_user_id");
-    const csrf = cookie("csrftoken");
-    if (!/^\d+$/.test(userId || "") || !csrf)
-        return console.error("SESSÃO NÃO ENCONTRADA.");
-
-    let claim = sessionStorage.getItem("www-claim-v2") || "0";
-
-    async function request(url, options = {}) {
-        const response = await fetch(url, {
-            credentials: "same-origin",
-            ...options,
-            headers: {
-                "X-CSRFToken": csrf,
-                "X-IG-App-ID": "936619743392459",
-                "X-ASBD-ID": "359341",
-                "X-IG-WWW-Claim": claim,
-                "X-Requested-With": "XMLHttpRequest",
-                ...options.headers
-            }
-        });
-        claim = response.headers.get("x-ig-set-www-claim") || claim;
-        if (!response.ok || response.redirected)
-            throw new Error("HTTP " + response.status);
-        const data = JSON.parse((await response.text()).replace(/^for \(;;\);/, ""));
-        if (data.status === "fail" || data.spam || data.error || data.errors ||
-            /feedback_required|checkpoint|action_blocked|rate limit|try again later/i
-                .test(JSON.stringify(data.message || ""))) {
-            throw new Error("OPERAÇÃO INTERROMPIDA PELO INSTAGRAM.");
-        }
-        return data;
-    }
-
-    async function listar(tipo) {
-        const usuarios = [];
-        const cursores = new Set();
-        let cursor = "";
-        do {
-            const url = new URL("/api/v1/friendships/" + userId + "/" + tipo + "/", location.origin);
-            url.searchParams.set("count", "50");
-            url.searchParams.set("search_surface", "follow_list_page");
-            if (cursor) url.searchParams.set("max_id", cursor);
-            const data = await request(url);
-            if (data.status !== "ok" || !Array.isArray(data.users) || data.users.some(u => !/^[a-z0-9._]{1,30}$/i.test(u?.username || "") || !/^\d+$/.test(String(u?.pk_id ?? u?.pk ?? u?.id ?? "")))) throw new Error("LISTAGEM INCOMPLETA.");
-            usuarios.push(...data.users);
-            console.log(tipo.toUpperCase() + ": " + usuarios.length);
-            cursor = data.next_max_id || "";
-            if (((data.has_more === true || data.more_available === true) && !cursor) ||
-                (cursor && cursores.has(cursor)) || (cursor && !data.users.length))
-                throw new Error("PAGINAÇÃO INCOMPLETA.");
-            if (cursor) {
-                cursores.add(cursor);
-                await sleep(1500);
-            }
-        } while (cursor);
-        return usuarios;
-    }
-
-    const identidades = u => [u.pk, u.pk_id, u.id].filter(v => v != null).map(String);
-
-    try {
-        console.clear();
-        console.log("INICIANDO VERIFICAÇÃO...");
-        const seguidores = await listar("followers");
-        const seguindo = await listar("following");
-        const ids = new Set(seguidores.flatMap(identidades));
-        const nomes = new Set(seguidores.map(u => u.username.toLowerCase()));
-        const vistos = new Set();
-        const naoSeguem = seguindo.filter(u => {
-            const id = String(u.pk_id ?? u.pk ?? u.id);
-            if (vistos.has(id)) return false;
-            vistos.add(id);
-            return !identidades(u).some(id => ids.has(id)) &&
-                !nomes.has(u.username.toLowerCase());
-        });
-
-        console.log("SEGUIDORES: " + seguidores.length);
-        console.log("SEGUINDO: " + seguindo.length);
-        console.log("NÃO SEGUEM DE VOLTA: " + naoSeguem.length);
-        console.table(naoSeguem.map(u => ({ usuario: u.username, nome: u.full_name })));
-        if (!naoSeguem.length) return;
-        if (cookie("ds_user_id") !== userId) throw new Error("A CONTA FOI ALTERADA.");
-        const lote = naoSeguem.slice(0, LIMITE);
-        if (!confirm("Deixar de seguir estes " + lote.length + " perfis?\n\n" +
-            lote.map(u => "@" + u.username).join("\n")))
-            return console.log("OPERAÇÃO CANCELADA.");
-
-        let token;
-        let revision;
-        try {
-            token = window.require("DTSGInitialData").token;
-            revision = window.require("SiteData").client_revision;
-        } catch {}
-        if (!token) {
-            const html = document.documentElement.innerHTML;
-            token = html.match(/"DTSGInitialData",\[\],\{"token":"([^"]+)"/)?.[1] ||
-                html.match(/"dtsg":\{"token":"([^"]+)"/)?.[1];
-        }
-        if (!token) throw new Error("TOKEN DA SESSÃO NÃO ENCONTRADO.");
-        const jazoest = "2" + [...token].reduce((total, c) => total + c.charCodeAt(0), 0);
-
-        function friendshipStatus(data) {
-            if (!data || typeof data !== "object") return;
-            if (data.friendship_status) return data.friendship_status;
-            for (const value of Object.values(data)) {
-                const status = friendshipStatus(value);
-                if (status) return status;
-            }
-        }
-
-        let total = 0;
-        for (const usuario of lote) {
-            if (cookie("ds_user_id") !== userId) throw new Error("A CONTA FOI ALTERADA.");
-            const id = String(usuario.pk_id ?? usuario.pk ?? usuario.id);
-            const resultado = await request("/api/v1/friendships/destroy/" + id + "/", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded",
-                    ...(revision ? {"X-Instagram-AJAX": String(revision)} : {})
-                },
-                body: new URLSearchParams({
-                    user_id: id,
-                    container_module: "profile",
-                    nav_chain: "PolarisProfilePostsTabRoot:profilePage:1:via_cold_start",
-                    fb_dtsg: token,
-                    jazoest
-                })
-            });
-            const status = friendshipStatus(resultado);
-            if (resultado.status !== "ok" || status?.following !== false ||
-                status?.outgoing_request === true)
-                throw new Error("UNFOLLOW NÃO CONFIRMADO: @" + usuario.username);
-            total++;
-            console.log("[" + total + "/" + lote.length + "] REMOVIDO: @" + usuario.username);
-            await sleep(INTERVALO);
-        }
-        console.log("FINALIZADO: " + total + " PERFIS REMOVIDOS.");
-    } catch (erro) {
-        console.error("EXECUÇÃO INTERROMPIDA:", erro.message);
-    }
-})();
-
+    function unfollowNonFollowers(){
+        const account=followerAccount();
+        const data=loadFollowers(account);
+        if(!data)throw Error("Exporte seus seguidores antes de comparar.");
+        const old=document.getElementById("zf-review-panel");if(old)old.remove();
+        const host=document.createElement("div");host.id="zf-review-panel";host.style.cssText="position:fixed;right:18px;bottom:82px;z-index:2147483647";
+        const shadow=host.attachShadow({mode:"open"}),style=document.createElement("style");
+        style.textContent="section{width:min(380px,calc(100vw - 36px));max-height:65vh;overflow:auto;box-sizing:border-box;background:#161b26;color:#f5f3ff;border:1px solid #a5b4fc55;border-radius:24px;padding:18px;font:14px system-ui}button{padding:9px 12px;border-radius:12px;border:1px solid #a5b4fc55;background:#292f49;color:white;cursor:pointer}input{max-width:100%;margin:12px 0}a{color:#c5baff;display:block;padding:6px 0;overflow-wrap:anywhere}p{line-height:1.4}";
+        shadow.append(style);
+        const panel=document.createElement("section");shadow.append(panel);
+        const make=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;panel.append(node);return node;};
+        make("h2","Comparar listas");make("p","Importe o arquivo following.json da exportação oficial de sua própria conta para comparar com a lista local. Resultado informativo; nenhuma conta será seguida ou removida pelo script.");
+        make("p",cacheDescription(data));
+        const close=make("button","Fechar");close.onclick=()=>host.remove();
+        const input=make("input","");input.type="file";input.accept=".json,application/json";
+        const status=make("p","Aguardando arquivo.");status.setAttribute("role","status");
+        const results=make("div","");
+        input.onchange=async()=>{results.replaceChildren();try{if(followerAccount()!==account)throw Error("A conta mudou. Reabra o painel.");const file=input.files[0];if(!file)return;const payload=JSON.parse(await file.text());const rows=Array.isArray(payload)?payload:payload?.relationships_following;if(!Array.isArray(rows))throw Error("Estrutura following.json inválida.");const names=new Set();for(const row of rows){for(const item of Array.isArray(row?.string_list_data)?row.string_list_data:[]){const n=String(item?.value||row?.title||"").trim().toLowerCase();if(/^[a-z0-9._]{1,30}$/.test(n))names.add(n);}}if(followerAccount()!==account)throw Error("A conta mudou. Reabra o painel.");const followers=new Set(data.names),diff=[...names].filter(n=>!followers.has(n)).sort();status.textContent=names.size+" perfis importados; "+diff.length+" ausentes da lista local. Verifique a atualidade dos dados.";for(const n of diff){const link=document.createElement("a");link.href="https://www.instagram.com/"+n+"/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="@"+n;results.append(link);}}catch(e){status.textContent=e.message;}};document.body.append(host);
     }
     function openCommentDrafts(){
 "use strict";
