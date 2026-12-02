@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Zentra-Flow | Social Workflow Toolkit
 // @namespace    https://github.com/Zentra-Projects/Zentra-Flow
-// @version      0.2.3
+// @version      0.2.4
 // @description  Ferramentas para gerenciar a própria conta, com execução manual.
 // @author       jarodofc
 // @homepageURL  https://github.com/Zentra-Projects/Zentra-Flow
@@ -47,18 +47,18 @@
     const header=make("header","",panel),mark=make("div","",header);mark.className="mark";mark.append(glyph("brand"));
     const heading=make("div","",header);heading.className="heading";make("h2","Zentra-Flow",heading);make("small","SOCIAL WORKFLOW TOOLKIT",heading);
     const close=make("button","",header);close.className="close";close.setAttribute("aria-label","Fechar painel");close.append(glyph("close"));
-    make("div","Controle local · Ações manuais",panel).className="session";
+    const sessionInfo=make("div","Controle local · Ações manuais",panel);sessionInfo.className="session";
     make("div","FERRAMENTAS",panel).className="eyebrow";const nav=make("nav","",panel);make("div","ATIVIDADE",panel).className="eyebrow";
     const status=make("pre","Pronto.",panel);status.setAttribute("role","log");status.setAttribute("aria-live","polite");
-    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.3 · BETA",footer);
+    const footer=make("footer","",panel);make("span","ZENTRA PROJECTS",footer);make("span","v0.2.4",footer);
     const toggle=make("button","",root);toggle.id="toggle";toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-controls",panel.id);
     toggle.append(glyph("brand"));const island=make("span","Zentra-Flow",toggle);island.className="island-label";make("span","",toggle).className="dot";
-    function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
+    function show(open){panel.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open){try{sessionInfo.textContent=cacheDescription(loadFollowers());}catch(e){sessionInfo.textContent=e.message;}}}toggle.onclick=()=>show(panel.hidden);close.onclick=()=>{show(false);toggle.focus();};
     let busy=false;const buttons=[];let logs=[];
     function log(...args){logs.push(args.map(v=>String(v)).join(" "));logs=logs.slice(-30);status.textContent=logs.join("\n");status.scrollTop=status.scrollHeight;}
     const logger={log,info:log,error:log,clear:()=>{logs=[];status.textContent="";},table:rows=>log(rows.slice(0,100).map(row=>"@"+row.usuario).join("\n")+(rows.length>100?"\n… "+(rows.length-100)+" perfis adicionais":""))};
     async function run(task,label){if(busy)return;busy=true;show(true);toggle.dataset.busy="true";island.textContent=label;buttons.forEach(b=>b.disabled=true);logger.clear();log("Iniciando...");try{await task();}catch(error){log("Operação interrompida:",error.message);}finally{busy=false;toggle.dataset.busy="false";island.textContent="Zentra-Flow";buttons.forEach(b=>b.disabled=false);}}
-    function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=action;}
+    function add(icon,title,description,action){const btn=make("button","",nav);btn.className="tile";btn.append(glyph(icon));make("span",title,btn);make("small",description,btn);buttons.push(btn);btn.onclick=()=>{try{action();}catch(e){show(true);log("Operação interrompida:",e.message);}};}
     add("download","Exportar","Salvar seguidores localmente",()=>run(exportFollowers,"Exportando…"));
     add("close","Limpar dados","Apagar lista local desta conta",()=>run(clearFollowers,"Limpando…"));
     add("users","Não seguidores","Verificar e revisar",()=>run(unfollowNonFollowers,"Verificando…"));
@@ -81,9 +81,10 @@
     }
     function loadFollowers(account=followerAccount()){
         if(followerAccount()!==account)throw Error("A conta foi alterada. Reabra o painel.");
+        if(typeof GM_getValue!=="function")throw Error("Armazenamento do Violentmonkey indisponível. Atualize o script e aceite as permissões.");
         const data=GM_getValue(followerKey(account),null);
         if(data===null)return null;
-        if(data.version!==1||!Number.isFinite(data.savedAt))throw Error("Cache inválido. Atualize a lista.");
+        if(!data||typeof data!=="object"||data.version!==1||!Number.isFinite(data.savedAt))throw Error("Cache inválido. Atualize a lista.");
         return {names:normalizeFollowers(data.names),savedAt:data.savedAt};
     }
     function saveFollowers(names,account=followerAccount()){
