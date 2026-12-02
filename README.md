@@ -9,7 +9,7 @@
 *Controle sua conta. Organize seu fluxo. Trabalhe com simplicidade.*
 
 [![Zentra Projects](https://img.shields.io/badge/ZENTRA-PROJECTS-312E81?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Zentra-Projects)
-[![Versão](https://img.shields.io/badge/VERSÃO-0.2.1%20BETA-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
+[![Versão](https://img.shields.io/badge/VERSÃO-0.2.2%20BETA-7C3AED?style=for-the-badge)](https://github.com/Zentra-Projects/Zentra-Flow/tree/feat/violentmonkey)
 [![Instalação](https://img.shields.io/badge/INSTALAR-VIOLENTMONKEY-3B82F6?style=for-the-badge&logo=javascript&logoColor=white)](https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js)
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
@@ -31,7 +31,7 @@
 **Zentra-Flow** é o toolkit independente da Zentra Projects para organização da própria conta no Instagram Web. A edição userscript integra quatro ferramentas em um painel flutuante, sem exigir a abertura do console a cada utilização.
 
 > [!IMPORTANT]
-> A versão **0.2.1 BETA** está disponível na branch de homologação `feat/violentmonkey`. O código original permanece na `main`; esta documentação é o ponto de entrada para ambas as versões. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
+> A versão **0.2.2 BETA** está disponível na branch de homologação `feat/violentmonkey`. O código original permanece na `main`; esta documentação é o ponto de entrada para ambas as versões. A sintaxe do userscript foi validada, mas a integração com uma sessão real do Instagram ainda não foi homologada.
 
 ## 02 / MÓDULOS
 
@@ -67,7 +67,7 @@ As URLs de atualização desta beta apontam para a branch de homologação. Não
 | :--- | :--- |
 | Exportação | Abra Exportar, confirme e confira a quantidade de registros do JSON gerado com o perfil. |
 | Não seguidores | Abra Não seguidores, revise o resultado e confirme apenas se concordar com os perfis selecionados. |
-| Posts | Importe arquivos `followers*.json`, selecione menções pertinentes, copie, cole no comentário e publique manualmente. Registre a seleção como publicada somente após confirmar o envio. |
+| Posts | Importe arquivos `followers*.json`, selecione até 20 perfis pertinentes, prepare os rascunhos, copie e publique manualmente. Clique em Já publiquei para registrar e carregar o próximo rascunho. Recolha o painel sem perder o progresso. |
 | Stories | Importe arquivos JSON, revise e copie as menções pertinentes. No editor do Story, selecione os perfis sugeridos para ativar as menções. |
 
 ## 04 / DESIGN SYSTEM
@@ -188,6 +188,13 @@ O script avulso de unfollow preservado na `main` declara 300 por execução, dif
 Para desenvolvimento local: `node --check instagram-toolkit.user.js` na branch beta. A checagem sintática não substitui testes de interface ou integração.
 
 ## 10 / CHANGELOG
+
+### v0.2.2 · BETA — 02/12/2026
+
+- Painel de comentários recolhível e não modal.
+- Rascunhos locais de até 10 menções, com seleção explícita de até 20 perfis pertinentes por preparação.
+- Próximo rascunho exibido após confirmação manual em Já publiquei.
+- Nenhum preenchimento, clique ou envio automático na página do Instagram. O progresso não persiste após recarregar ou fechar o painel.
 
 ### v0.2.1 · BETA — 02/12/2026
 
