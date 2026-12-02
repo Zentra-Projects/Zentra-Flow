@@ -1,4 +1,8 @@
-# SCRIPTS-INSTAGRAM
+# Zentra-Flow
+
+![Zentra-Flow](./assets/cover.svg)
+
+**Social workflow toolkit** · Zentra Projects
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES2020-F7DF1E?logo=javascript&logoColor=black)
 ![Plataforma](https://img.shields.io/badge/Instagram-Web-E4405F?logo=instagram&logoColor=white)
@@ -7,19 +11,25 @@
 
 Coleção de scripts JavaScript para gerenciamento da própria conta do Instagram.
 
-## Violentmonkey — versão experimental 0.1.0
+## Violentmonkey — versão experimental 0.2.0
 
-[![Instalar userscript](https://img.shields.io/badge/Violentmonkey-Instalar-5B65D8)](https://raw.githubusercontent.com/jarodofc/SCRIPTS-INSTAGRAM/feat/violentmonkey/instagram-toolkit.user.js)
+[![Instalar userscript](https://img.shields.io/badge/Violentmonkey-Instalar-5B65D8)](https://raw.githubusercontent.com/Zentra-Projects/Zentra-Flow/feat/violentmonkey/instagram-toolkit.user.js)
 
 1. Instale o [Violentmonkey](https://violentmonkey.github.io/).
 2. Revise o [userscript](./instagram-toolkit.user.js) e abra o link de instalação acima.
 3. Confirme a instalação na extensão, abra o Instagram Web e recarregue a página.
-4. Clique em **Instagram Toolkit**, no canto inferior direito, ou abra o comando pelo menu do Violentmonkey.
+4. Clique em **Zentra-Flow**, no canto inferior direito, ou abra o comando pelo menu do Violentmonkey.
 5. Selecione uma ferramenta. Nenhuma consulta, publicação ou alteração de seguidores é iniciada automaticamente.
 
 O arquivo único reúne as quatro ferramentas originais. As menções são preparadas localmente, sem envio automático; o unfollow exige confirmação e tem limite de 10 por execução nesta edição. O painel registra o andamento. Os scripts de console permanecem inalterados; o original de unfollow atualmente declara 300, em divergência com a documentação.
 
-A edição experimental é instalada pela branch `feat/violentmonkey`. As URLs de atualização apontam para `main` e só funcionarão depois que o userscript for publicado lá. O script utiliza apenas a permissão de menu do Violentmonkey, não carrega bibliotecas remotas e não envia credenciais a terceiros. As funções de exportação e unfollow continuam dependendo das APIs internas e da sessão do Instagram. A injeção no contexto de página pode ser afetada por CSP e pelo navegador. A sintaxe JavaScript foi verificada; testes reais no Instagram e no Violentmonkey estão pendentes. Respeite os limites e termos da plataforma.
+A edição experimental é instalada pela branch `feat/violentmonkey`. As URLs de atualização desta edição apontam para a branch experimental. O script utiliza apenas a permissão de menu do Violentmonkey, não carrega bibliotecas remotas e não envia credenciais a terceiros. As funções de exportação e unfollow continuam dependendo das APIs internas e da sessão do Instagram. A injeção no contexto de página pode ser afetada por CSP e pelo navegador. A sintaxe JavaScript foi verificada; testes reais no Instagram e no Violentmonkey estão pendentes. Respeite os limites e termos da plataforma.
+
+## Identidade visual
+
+![Logo](./assets/logo.svg)
+
+Material UX, Liquid Glass, Dynamic Island com status contextual, ícones SVG locais, cards responsivos e suporte a movimento reduzido. Paleta: `#0B0D14`, `#161B26`, `#312E81`, `#3B82F6`, `#8B5CF6`, `#EC4899` e `#A5B4FC`. A capa ilustra as quatro ferramentas existentes.
 
 ## Scripts disponíveis
 
