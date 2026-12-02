@@ -69,7 +69,7 @@
         logs = logs.slice(-30);
         status.textContent = logs.join("\n");
     }
-    const logger = {log,info:log,error:log,clear:()=>{logs=[];status.textContent="";},table:rows=>log(...rows.map(row=>"@"+row.usuario))};
+    const logger = {log,info:log,error:log,clear:()=>{logs=[];status.textContent="";},table:rows=>log(rows.slice(0,100).map(row=>"@"+row.usuario).join("\n")+(rows.length>100?"\n… "+(rows.length-100)+" perfis adicionais":""))};
     async function run(task) {
         if (busy) return;
         busy = true;
